@@ -74,6 +74,7 @@ struct AnniversaryEditorView: View {
                     }
                 }
             }
+            .accessibilityIdentifier("anniversary-editor-form")
             .taisetsuReadableForm(maxWidth: TaisetsuAdaptiveLayout.editorMaxWidth)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(

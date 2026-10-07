@@ -50,10 +50,9 @@ final class TaisetsuUITests: XCTestCase {
         XCTAssertTrue(record.waitForExistence(timeout: 5))
         record.tap()
         app.buttons["Edit"].tap()
-        app.swipeUp()
-        app.swipeUp()
 
         let delete = app.buttons["delete-anniversary"]
+        scrollEditor(app, until: delete)
         XCTAssertTrue(delete.waitForExistence(timeout: 3))
         delete.tap()
         let confirmation = app.alerts["Delete Important Day?"]
@@ -268,6 +267,21 @@ final class TaisetsuUITests: XCTestCase {
             XCTAssertEqual(syncStatus.label, stopped)
 
             app.terminate()
+        }
+    }
+
+    /// Drags along the form's leading margin so the gesture never starts on a date wheel, which
+    /// would spin the wheel instead of scrolling the editor.
+    @MainActor
+    private func scrollEditor(_ app: XCUIApplication, until element: XCUIElement) {
+        XCTAssertTrue(app.buttons["save-anniversary"].waitForExistence(timeout: 3))
+        let form = app.collectionViews["anniversary-editor-form"]
+        for _ in 0..<8 where !(element.exists && element.isHittable) {
+            form.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.85))
+                .press(
+                    forDuration: 0.05,
+                    thenDragTo: form.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.2))
+                )
         }
     }
 
