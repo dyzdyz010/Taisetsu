@@ -110,7 +110,11 @@ struct AnniversaryDetailView: View {
         .taisetsuReadableForm()
         .navigationTitle("Important Day Details")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("Edit", action: onEdit) }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Edit", systemImage: "pencil", action: onEdit)
+            }
+        }
     }
 
     private var displayModeName: String {

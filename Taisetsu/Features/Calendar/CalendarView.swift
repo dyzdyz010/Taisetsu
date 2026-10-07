@@ -18,7 +18,7 @@ struct CalendarView: View {
             GeometryReader { proxy in
                 ScrollView {
                     if let snapshot = viewModel.currentSnapshot(calendar: localizedCalendar) {
-                        adaptiveMonth(snapshot, availableWidth: proxy.size.width)
+                        adaptiveMonth(snapshot, availableSize: proxy.size)
                     } else {
                         VStack(spacing: 16) {
                             monthHeader
@@ -39,9 +39,9 @@ struct CalendarView: View {
     }
 
     @ViewBuilder
-    private func adaptiveMonth(_ snapshot: CalendarMonthSnapshot, availableWidth: CGFloat) -> some View {
+    private func adaptiveMonth(_ snapshot: CalendarMonthSnapshot, availableSize: CGSize) -> some View {
         let composition = TaisetsuAdaptiveLayout.contentComposition(
-            availableWidth: availableWidth,
+            availableSize: availableSize,
             horizontalSizeClass: horizontalSizeClass
         )
 
@@ -51,7 +51,7 @@ struct CalendarView: View {
                     monthSurface(snapshot)
                         .frame(maxWidth: .infinity)
                     monthEvents(snapshot.events, presentedAsPanel: true)
-                        .frame(width: 300)
+                        .frame(maxWidth: .infinity)
                 }
             } else {
                 VStack(spacing: 16) {

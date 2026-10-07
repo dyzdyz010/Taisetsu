@@ -212,30 +212,82 @@ final class TaisetsuUITests: XCTestCase {
         let app = makeApplication(language: "en", orientation: .landscapeLeft)
         app.launch()
 
-        let windowSize = app.windows.firstMatch.frame.size
-        guard min(windowSize.width, windowSize.height) >= 700 else {
-            throw XCTSkip("This navigation contract applies only to regular-width iPad layouts.")
+        guard app.windows.firstMatch.frame.width >= 1_100 else {
+            throw XCTSkip("This navigation contract applies only to scenes wide enough for the sidebar.")
         }
 
-        XCTAssertTrue(
-            app.descendants(matching: .any)["app-sidebar"].waitForExistence(timeout: 5)
-        )
-        XCTAssertFalse(app.tabBars.firstMatch.exists)
+        XCTAssertTrue(app.navigationBars["Taisetsu"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "ipad-sidebar")
 
-        let calendar = app.buttons["sidebar-calendar"]
-        XCTAssertTrue(calendar.exists)
+        let calendar = app.cells["Calendar"].firstMatch
+        XCTAssertTrue(calendar.waitForExistence(timeout: 3))
         calendar.tap()
         XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 3))
 
-        let settings = app.buttons["sidebar-settings"]
+        let settings = app.cells["Settings"].firstMatch
         XCTAssertTrue(settings.exists)
         settings.tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 3))
 
-        let home = app.buttons["sidebar-home"]
+        let home = app.cells["Home"].firstMatch
         XCTAssertTrue(home.exists)
         home.tap()
         XCTAssertTrue(app.navigationBars["Taisetsu"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
+    func testSizeClassChangesKeepSelectionAndOpenEditor() throws {
+        let app = makeApplication(language: "en")
+        app.launchArguments.append("-app-store-screenshots")
+        app.launch()
+        guard app.windows.firstMatch.frame.width < 700 else {
+            throw XCTSkip("This continuity check starts from a compact-width iPhone in portrait.")
+        }
+
+        let birthday = app.staticTexts["妈妈的生日"].firstMatch
+        XCTAssertTrue(birthday.waitForExistence(timeout: 5))
+        birthday.tap()
+        XCTAssertTrue(app.navigationBars["Important Day Details"].waitForExistence(timeout: 3))
+        attachScreenshot(named: "compact-detail")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(app.navigationBars["Important Day Details"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["妈妈的生日"].firstMatch.exists)
+        if app.windows.firstMatch.frame.width >= 900 {
+            XCTAssertTrue(app.staticTexts["下一次旅行"].firstMatch.exists)
+        }
+        attachScreenshot(named: "rotated-detail")
+
+        app.buttons["Edit"].firstMatch.tap()
+        let save = app.buttons["save-anniversary"]
+        XCTAssertTrue(save.waitForExistence(timeout: 3))
+        XCTAssertEqual(app.textFields["Name"].value as? String, "妈妈的生日")
+        attachScreenshot(named: "rotated-editor")
+
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(save.waitForExistence(timeout: 3))
+        XCTAssertEqual(app.textFields["Name"].value as? String, "妈妈的生日")
+        attachScreenshot(named: "compact-editor")
+
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 3))
+        XCTAssertTrue(app.navigationBars["Important Day Details"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["妈妈的生日"].firstMatch.exists)
+    }
+
+    @MainActor
+    func testCollapsingWithoutSelectionShowsTheList() throws {
+        let app = makeApplication(language: "en", orientation: .landscapeLeft)
+        app.launchArguments.append("-app-store-screenshots")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["妈妈的生日"].firstMatch.waitForExistence(timeout: 5))
+
+        XCUIDevice.shared.orientation = .portrait
+        guard app.windows.firstMatch.frame.width < 700 else {
+            throw XCTSkip("This check needs a scene that is compact width in portrait.")
+        }
+        XCTAssertTrue(app.navigationBars["Taisetsu"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.navigationBars["Important Day Details"].exists)
     }
 
     @MainActor
@@ -283,6 +335,14 @@ final class TaisetsuUITests: XCTestCase {
                     thenDragTo: form.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.2))
                 )
         }
+    }
+
+    @MainActor
+    private func attachScreenshot(named name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     @MainActor

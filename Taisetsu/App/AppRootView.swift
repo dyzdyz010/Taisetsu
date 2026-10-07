@@ -23,12 +23,14 @@ struct AppRootView: View {
             case .settings: "gearshape"
             }
         }
-
-        var accessibilityIdentifier: String { "sidebar-\(rawValue)" }
     }
 
+    /// Scenes at least this wide open with the app-level sidebar; narrower regular-width scenes
+    /// (iPhone Duo's inner display, large iPhones in landscape) keep the tab bar so the content
+    /// column is not squeezed between the sidebar and Home's own list–detail split.
+    private static let sidebarDefaultMinimumWidth: CGFloat = 1_100
+
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     let dependencies: AppDependencies
     @State private var selectedSection: AppSection
 
@@ -45,12 +47,20 @@ struct AppRootView: View {
     }
 
     var body: some View {
-        Group {
-            if horizontalSizeClass == .regular {
-                regularRoot
-            } else {
-                compactRoot
+        // One container for every size class: opening or closing iPhone Duo, rotating, or
+        // resizing a window must not rebuild the features and drop their navigation and sheets.
+        GeometryReader { proxy in
+            TabView(selection: $selectedSection) {
+                ForEach(AppSection.allCases) { section in
+                    Tab(section.title, systemImage: section.systemImage, value: section) {
+                        destination(for: section)
+                    }
+                }
             }
+            .tabViewStyle(.sidebarAdaptable)
+            .defaultAdaptableTabBarPlacement(
+                proxy.size.width >= Self.sidebarDefaultMinimumWidth ? .sidebar : .tabBar
+            )
         }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
@@ -59,50 +69,6 @@ struct AppRootView: View {
             #endif
             await dependencies.reconciliationCoordinator.reconcile()
         }
-    }
-
-    private var compactRoot: some View {
-        TabView(selection: $selectedSection) {
-            Tab("Home", systemImage: "house", value: .home) {
-                destination(for: .home)
-            }
-            Tab("Calendar", systemImage: "calendar", value: .calendar) {
-                destination(for: .calendar)
-            }
-            Tab("Settings", systemImage: "gearshape", value: .settings) {
-                destination(for: .settings)
-            }
-        }
-    }
-
-    private var regularRoot: some View {
-        NavigationSplitView {
-            List(selection: sidebarSelection) {
-                ForEach(AppSection.allCases) { section in
-                    NavigationLink(value: section) {
-                        Label(section.title, systemImage: section.systemImage)
-                    }
-                    .accessibilityIdentifier(section.accessibilityIdentifier)
-                }
-            }
-            .accessibilityIdentifier("app-sidebar")
-            .navigationTitle("Taisetsu")
-            .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 320)
-        } detail: {
-            destination(for: selectedSection)
-        }
-        .navigationSplitViewStyle(.balanced)
-    }
-
-    private var sidebarSelection: Binding<AppSection?> {
-        Binding(
-            get: { selectedSection },
-            set: { selection in
-                if let selection {
-                    selectedSection = selection
-                }
-            }
-        )
     }
 
     @ViewBuilder

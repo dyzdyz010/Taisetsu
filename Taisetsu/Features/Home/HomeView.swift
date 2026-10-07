@@ -6,7 +6,8 @@ struct HomeView: View {
     let repository: AnniversaryRepository
     let reconciliationCoordinator: ReconciliationCoordinator
     @State private var viewModel: HomeViewModel
-    @State private var navigationPath: [UUID] = []
+    @State private var selectedID: UUID?
+    @State private var preferredCompactColumn = NavigationSplitViewColumn.sidebar
     @State private var showingNew = false
     @State private var editingRecord: AnniversaryRecord?
     @State private var showingFilters = false
@@ -29,159 +30,156 @@ struct HomeView: View {
     }
 
     var body: some View {
-        NavigationStack(path: $navigationPath) {
-            Group {
-                switch viewModel.state {
-                case .loading:
-                    ProgressView("Loading important days…")
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                case .empty:
-                    ContentUnavailableView {
-                        Label("No important days yet", systemImage: "calendar.badge.plus")
-                    } description: {
-                        Text("Keep birthdays, anniversaries, and every day worth looking forward to close.")
-                    } actions: {
-                        Button("Add Important Day") { showingNew = true }
-                            .buttonStyle(.borderedProminent)
+        // List beside detail on regular width; collapses to a push stack on compact width. Keeping
+        // one split view across size classes preserves the selection as iPhone Duo opens and closes.
+        NavigationSplitView(preferredCompactColumn: $preferredCompactColumn) {
+            list
+                .navigationTitle("Taisetsu")
+                .searchable(text: $viewModel.query, prompt: "Search names, notes, categories, or tags")
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button(
+                            "Filter",
+                            systemImage: viewModel.hasActiveFilter
+                                ? "line.3.horizontal.decrease.circle.fill"
+                                : "line.3.horizontal.decrease.circle"
+                        ) {
+                            showingFilters = true
+                        }
                     }
-                    .frame(maxWidth: 560)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding()
-                case .failed(let message):
-                    ContentUnavailableView(
-                        "Unable to Load Important Days",
-                        systemImage: "exclamationmark.triangle",
-                        description: Text(message)
-                    )
-                    .frame(maxWidth: 560)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding()
-                case .content:
-                    content
-                }
-            }
-            .navigationTitle("Taisetsu")
-            .searchable(text: $viewModel.query, prompt: "Search names, notes, categories, or tags")
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Filter", systemImage: "line.3.horizontal.decrease.circle") {
-                        showingFilters = true
+                    if #available(iOS 27.0, *) {
+                        addItem.visibilityPriority(.high)
+                    } else {
+                        addItem
                     }
                 }
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Add Important Day", systemImage: "plus") { showingNew = true }
-                        .accessibilityIdentifier("add-anniversary")
-                }
+                .navigationSplitViewColumnWidth(min: 320, ideal: 380, max: 460)
+        } detail: {
+            detail
+        }
+        .navigationSplitViewStyle(.balanced)
+        .onAppear(perform: viewModel.load)
+        .onChange(of: selectedID) {
+            preferredCompactColumn = selectedID == nil ? .sidebar : .detail
+        }
+        .onChange(of: viewModel.sections) {
+            if let selectedID, !viewModel.containsRecord(id: selectedID) {
+                self.selectedID = nil
             }
-            .navigationDestination(for: UUID.self) { id in
-                if let presentation = viewModel.sections.all.first(where: { $0.id == id }) {
-                    AnniversaryDetailView(
-                        presentation: presentation,
-                        onEdit: { editingRecord = presentation.record },
-                        onSync: { await reconciliationCoordinator.reconcile() }
-                    )
-                }
+        }
+        .sheet(isPresented: $showingNew) {
+            AnniversaryEditorView(repository: repository) { _, _ in
+                viewModel.load()
+                Task { await reconciliationCoordinator.reconcile() }
             }
-            .onAppear(perform: viewModel.load)
-            .sheet(isPresented: $showingNew) {
-                AnniversaryEditorView(repository: repository) { _, _ in
+        }
+        .sheet(item: $editingRecord) { record in
+            AnniversaryEditorView(
+                repository: repository,
+                record: record,
+                onDeleted: {
                     viewModel.load()
                     Task { await reconciliationCoordinator.reconcile() }
                 }
+            ) { _, _ in
+                viewModel.load()
+                Task { await reconciliationCoordinator.reconcile() }
             }
-            .sheet(item: $editingRecord) { record in
-                AnniversaryEditorView(
-                    repository: repository,
-                    record: record,
-                    onDeleted: {
-                        navigationPath.removeAll()
-                        viewModel.load()
-                        Task { await reconciliationCoordinator.reconcile() }
-                    }
-                ) { _, _ in
-                    viewModel.load()
-                    Task { await reconciliationCoordinator.reconcile() }
-                }
+        }
+        .sheet(isPresented: $showingFilters) {
+            FilterView(viewModel: viewModel)
+        }
+    }
+
+    private var addItem: some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            Button("Add Important Day", systemImage: "plus") { showingNew = true }
+                .accessibilityIdentifier("add-anniversary")
+        }
+    }
+
+    @ViewBuilder
+    private var list: some View {
+        switch viewModel.state {
+        case .loading:
+            ProgressView("Loading important days…")
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .empty:
+            ContentUnavailableView {
+                Label("No important days yet", systemImage: "calendar.badge.plus")
+            } description: {
+                Text("Keep birthdays, anniversaries, and every day worth looking forward to close.")
+            } actions: {
+                Button("Add Important Day") { showingNew = true }
+                    .buttonStyle(.borderedProminent)
             }
-            .sheet(isPresented: $showingFilters) {
-                FilterView(viewModel: viewModel)
-            }
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding()
+        case .failed(let message):
+            ContentUnavailableView(
+                "Unable to Load Important Days",
+                systemImage: "exclamationmark.triangle",
+                description: Text(message)
+            )
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding()
+        case .content:
+            content
         }
     }
 
     private var content: some View {
-        GeometryReader { proxy in
-            let composition = TaisetsuAdaptiveLayout.contentComposition(
-                availableWidth: proxy.size.width,
-                horizontalSizeClass: horizontalSizeClass
-            )
-
-            ScrollView {
-                Group {
-                    if composition == .twoColumns, let hero = viewModel.hero {
-                        if hasSecondaryItems {
-                            HStack(alignment: .top, spacing: TaisetsuAdaptiveLayout.columnSpacing) {
-                                heroLink(hero)
-                                    .frame(width: 360)
-                                eventSections
-                                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                            }
-                        } else {
-                            heroLink(hero)
-                                .frame(maxWidth: 620)
-                                .frame(maxWidth: .infinity)
-                        }
-                    } else {
-                        LazyVStack(alignment: .leading, spacing: 20) {
-                            if let hero = viewModel.hero {
-                                heroLink(hero)
-                            }
-                            eventSections
+        List(selection: $selectedID) {
+            if let hero = viewModel.hero {
+                AnniversaryHeroCard(presentation: hero)
+                    .overlay {
+                        if horizontalSizeClass == .regular, isShownInDetail(hero) {
+                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                .strokeBorder(Color.accentColor, lineWidth: 3)
                         }
                     }
-                }
-                .frame(maxWidth: TaisetsuAdaptiveLayout.dashboardMaxWidth, alignment: .topLeading)
-                .frame(maxWidth: .infinity, alignment: .top)
-                .padding(
-                    .horizontal,
-                    TaisetsuAdaptiveLayout.horizontalPadding(
-                        horizontalSizeClass: horizontalSizeClass
-                    )
-                )
-                .padding(.vertical, 20)
+                    .accessibilityAddTraits(isShownInDetail(hero) ? .isSelected : [])
+                    .tag(hero.id)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 12, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
             }
-        }
-        .refreshable { viewModel.load() }
-    }
-
-    private var eventSections: some View {
-        VStack(alignment: .leading, spacing: 20) {
             section("Pinned", items: withoutHero(viewModel.sections.pinned))
             section("Upcoming", items: withoutHero(viewModel.sections.upcoming))
             section("Ongoing", items: withoutHero(viewModel.sections.ongoing))
             section("Past", items: withoutHero(viewModel.sections.ended))
         }
+        .listStyle(.plain)
+        .refreshable { viewModel.load() }
     }
 
-    private var hasSecondaryItems: Bool {
-        [
-            viewModel.sections.pinned,
-            viewModel.sections.upcoming,
-            viewModel.sections.ongoing,
-            viewModel.sections.ended,
-        ]
-        .contains { !$0.allSatisfy { $0.id == viewModel.hero?.id } }
+    @ViewBuilder
+    private var detail: some View {
+        if let presentation = viewModel.detailPresentation(selectedID: selectedID) {
+            AnniversaryDetailView(
+                presentation: presentation,
+                onEdit: {
+                    selectedID = presentation.id
+                    editingRecord = presentation.record
+                },
+                onSync: { await reconciliationCoordinator.reconcile() }
+            )
+            .id(presentation.id)
+        } else if viewModel.state == .empty {
+            ContentUnavailableView("No important days yet", systemImage: "calendar")
+        } else if viewModel.state == .content {
+            ContentUnavailableView.search(text: viewModel.query)
+        }
+    }
+
+    private func isShownInDetail(_ presentation: AnniversaryPresentation) -> Bool {
+        viewModel.detailPresentation(selectedID: selectedID)?.id == presentation.id
     }
 
     private func withoutHero(_ items: [AnniversaryPresentation]) -> [AnniversaryPresentation] {
         items.filter { $0.id != viewModel.hero?.id }
-    }
-
-    private func heroLink(_ hero: AnniversaryPresentation) -> some View {
-        NavigationLink(value: hero.id) {
-            AnniversaryHeroCard(presentation: hero)
-        }
-        .buttonStyle(.plain)
     }
 
     @ViewBuilder
@@ -189,37 +187,34 @@ struct HomeView: View {
         -> some View
     {
         if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(title)
-                    .font(.headline)
+            Section {
                 ForEach(Array(items)) { presentation in
-                    NavigationLink(value: presentation.id) {
-                        AnniversaryRow(presentation: presentation)
-                            .padding(.vertical, 8)
-                    }
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        Button {
-                            try? viewModel.setPinned(
-                                id: presentation.id,
-                                isPinned: !presentation.record.isPinned
-                            )
-                            Task { await reconciliationCoordinator.reconcile() }
-                        } label: {
-                            if presentation.record.isPinned {
-                                Label("Unpin", systemImage: "pin")
-                            } else {
-                                Label("Pin", systemImage: "pin")
+                    AnniversaryRow(presentation: presentation)
+                        .tag(presentation.id)
+                        .contextMenu {
+                            Button {
+                                try? viewModel.setPinned(
+                                    id: presentation.id,
+                                    isPinned: !presentation.record.isPinned
+                                )
+                                Task { await reconciliationCoordinator.reconcile() }
+                            } label: {
+                                if presentation.record.isPinned {
+                                    Label("Unpin", systemImage: "pin")
+                                } else {
+                                    Label("Pin", systemImage: "pin")
+                                }
+                            }
+                            Button("Edit", systemImage: "pencil") { editingRecord = presentation.record }
+                            Button("Delete", systemImage: "trash", role: .destructive) {
+                                try? viewModel.delete(id: presentation.id)
+                                Task { await reconciliationCoordinator.reconcile() }
                             }
                         }
-                        Button("Edit", systemImage: "pencil") { editingRecord = presentation.record }
-                        Button("Delete", systemImage: "trash", role: .destructive) {
-                            try? viewModel.delete(id: presentation.id)
-                            Task { await reconciliationCoordinator.reconcile() }
-                        }
-                    }
-                    Divider()
                 }
+            } header: {
+                Text(title)
+                    .font(.headline)
             }
         }
     }
@@ -261,7 +256,11 @@ private struct FilterView: View {
             .taisetsuReadableForm()
             .navigationTitle("Filter")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Done") { dismiss() } }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done", systemImage: "checkmark") { dismiss() }
+                }
+            }
         }
     }
 

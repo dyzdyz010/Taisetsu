@@ -27,16 +27,6 @@ struct AnniversaryEditorView: View {
     }
 
     var body: some View {
-        if horizontalSizeClass == .regular {
-            editorNavigation
-                .presentationSizing(.page)
-        } else {
-            editorNavigation
-                .presentationSizing(.automatic)
-        }
-    }
-
-    private var editorNavigation: some View {
         NavigationStack {
             Form {
                 Section("Basics") {
@@ -89,13 +79,13 @@ struct AnniversaryEditorView: View {
                     Button("Done") { focusedField = nil }
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button("Cancel", systemImage: "xmark") {
                         focusedField = nil
                         dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button("Save", systemImage: "checkmark") {
                         focusedField = nil
                         let isNew = viewModel.draft.id == nil
                         if viewModel.save() {
@@ -122,5 +112,6 @@ struct AnniversaryEditorView: View {
             }
             .task { viewModel.loadReferenceData() }
         }
+        .presentationSizing(TaisetsuAdaptiveSheetSizing(horizontalSizeClass: horizontalSizeClass))
     }
 }

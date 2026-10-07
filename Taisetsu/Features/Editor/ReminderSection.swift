@@ -45,10 +45,10 @@ struct ReminderSection: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { isShowingSameDayTime = false }
+                        Button("Cancel", systemImage: "xmark") { isShowingSameDayTime = false }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") {
+                        Button("Done", systemImage: "checkmark") {
                             viewModel.addReminder(
                                 offsetMinutes: 0,
                                 timeOfDayMinutes: timeMinutes(from: sameDayTime)
