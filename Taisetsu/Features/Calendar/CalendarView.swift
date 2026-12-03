@@ -12,7 +12,7 @@ struct CalendarView: View {
     @State private var inspectingPresentation: AnniversaryPresentation?
     @State private var editingRecord: AnniversaryRecord?
 
-    private let columns = Array(repeating: GridItem(.flexible()), count: 7)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 5), count: 7)
 
     init(
         repository: AnniversaryRepository,
@@ -99,30 +99,158 @@ struct CalendarView: View {
             TaisetsuSplitArrangement(
                 axes: [.horizontal, .vertical],
                 primaryHorizontalRatio: 0.5,
-                primaryVerticalRatio: 0.56
+                primaryVerticalRatio: 0.54
             ) {
                 ScrollView {
-                    monthSurface(snapshot)
+                    monthSurface(snapshot, expandedCells: true)
                         .padding(.horizontal, 16)
-                        .padding(.vertical, 16)
+                        .padding(.vertical, 14)
                 }
+                .background(Color(uiColor: .systemGroupedBackground))
             } secondary: {
-                ScrollView {
-                    monthEvents(snapshot, presentedAsPanel: true)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 16)
-                }
+                editorialSecondaryStage(snapshot)
             }
         } else {
             ScrollView {
                 VStack(spacing: 16) {
-                    monthSurface(snapshot)
+                    monthSurface(snapshot, expandedCells: false)
                     Divider().padding(.horizontal)
-                    monthEvents(snapshot, presentedAsPanel: false)
+                    monthEventsList(snapshot, presentedAsPanel: false)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 20)
             }
+        }
+    }
+
+    private func editorialSecondaryStage(_ snapshot: CalendarMonthSnapshot) -> some View {
+        let filteredEvents = displayedEvents(from: snapshot)
+        let spotlight = filteredEvents.first ?? snapshot.events.first
+
+        return GeometryReader { proxy in
+            let sideBySideBottom = proxy.size.width >= 540
+            ScrollView {
+                Group {
+                    if sideBySideBottom, let spotlight {
+                        HStack(alignment: .top, spacing: 14) {
+                            calendarSpotlightCard(spotlight)
+                                .frame(maxWidth: .infinity, alignment: .top)
+                            VStack(spacing: 12) {
+                                monthEventsList(snapshot, presentedAsPanel: true)
+                                nextUpcomingMonthCard
+                            }
+                            .frame(maxWidth: .infinity, alignment: .top)
+                        }
+                    } else {
+                        VStack(spacing: 14) {
+                            if let spotlight {
+                                calendarSpotlightCard(spotlight)
+                            }
+                            monthEventsList(snapshot, presentedAsPanel: true)
+                            nextUpcomingMonthCard
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+            }
+            .background(Color(uiColor: .systemGroupedBackground))
+        }
+    }
+
+    private func calendarSpotlightCard(_ item: AnniversaryPresentation) -> some View {
+        let accent = CategoryStyle.color(for: item.record.category?.colorToken ?? "blue")
+        return Button {
+            inspectingPresentation = item
+        } label: {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        Label(
+                            item.record.category?.name
+                                ?? AppLocalization.string("Nearest Important Day", locale: locale),
+                            systemImage: item.record.category?.symbolName ?? "calendar"
+                        )
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(.white.opacity(0.2), in: Capsule())
+
+                        if let next = item.occurrence.next {
+                            Text(next, format: .dateTime.month().day())
+                                .font(.caption.monospacedDigit().weight(.semibold))
+                                .foregroundStyle(.white.opacity(0.9))
+                        }
+                    }
+                    Text(item.record.title)
+                        .font(.title3.bold())
+                        .lineLimit(2)
+                    if let subtitle = eventSubtitle(for: item) {
+                        Text(subtitle)
+                            .font(.footnote)
+                            .foregroundStyle(.white.opacity(0.86))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Image(systemName: "chevron.right.circle.fill")
+                    .font(.title2)
+                    .foregroundStyle(.white.opacity(0.85))
+            }
+            .foregroundStyle(.white)
+            .padding(18)
+            .background(
+                LinearGradient(
+                    colors: [accent, accent.opacity(0.7)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("calendar-spotlight-card")
+    }
+
+    @ViewBuilder
+    private var nextUpcomingMonthCard: some View {
+        if let preview = viewModel.nextMonthPreview, let targetDate = preview.occurrence.next {
+            let accent = CategoryStyle.color(for: preview.record.category?.colorToken ?? "blue")
+            Button {
+                selectedDate = nil
+                viewModel.jumpToMonth(containing: targetDate, calendar: localizedCalendar)
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: preview.record.category?.symbolName ?? "calendar")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(accent)
+                        .frame(width: 30, height: 30)
+                        .background(accent.opacity(0.14), in: Circle())
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Next Upcoming")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        Text(preview.record.title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                    }
+                    Spacer()
+                    Text(targetDate, format: .dateTime.year().month(.abbreviated).day())
+                        .font(.caption.monospacedDigit().weight(.medium))
+                        .foregroundStyle(Color.accentColor)
+                    Image(systemName: "arrow.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.accentColor)
+                }
+                .padding(14)
+                .background(
+                    Color(uiColor: .secondarySystemGroupedBackground),
+                    in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("calendar-next-upcoming-jump")
         }
     }
 
@@ -139,11 +267,11 @@ struct CalendarView: View {
         }
     }
 
-    private func monthSurface(_ snapshot: CalendarMonthSnapshot) -> some View {
-        VStack(spacing: 14) {
+    private func monthSurface(_ snapshot: CalendarMonthSnapshot, expandedCells: Bool) -> some View {
+        VStack(spacing: 12) {
             monthHeader
             weekdayHeader
-            monthGrid(snapshot)
+            monthGrid(snapshot, expandedCells: expandedCells)
         }
     }
 
@@ -169,34 +297,35 @@ struct CalendarView: View {
     }
 
     private var weekdayHeader: some View {
-        LazyVGrid(columns: columns) {
+        LazyVGrid(columns: columns, spacing: 5) {
             ForEach(LocalizedCalendarLayout.weekdaySymbols(for: localizedCalendar), id: \.self) { symbol in
                 Text(symbol)
-                    .font(.caption.weight(.medium))
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
         }
     }
 
-    private func monthGrid(_ snapshot: CalendarMonthSnapshot) -> some View {
-        LazyVGrid(columns: columns, spacing: 6) {
+    private func monthGrid(_ snapshot: CalendarMonthSnapshot, expandedCells: Bool) -> some View {
+        LazyVGrid(columns: columns, spacing: expandedCells ? 6 : 6) {
             ForEach(Array(snapshot.cells.enumerated()), id: \.offset) { _, cell in
                 if let date = cell {
-                    let dots = eventColors(on: date, in: snapshot)
-                    dayCell(
-                        date,
-                        dotColors: dots,
-                        isSelected: selectedDate.map { localizedCalendar.isDate($0, inSameDayAs: date) } ?? false
-                    )
+                    let dayEvents = events(on: date, in: snapshot)
+                    let isSelected = selectedDate.map { localizedCalendar.isDate($0, inSameDayAs: date) } ?? false
+                    if expandedCells {
+                        expandedDayCell(date, events: dayEvents, isSelected: isSelected)
+                    } else {
+                        compactDayCell(date, events: dayEvents, isSelected: isSelected)
+                    }
                 } else {
-                    Color.clear.frame(height: 48)
+                    Color.clear.frame(height: expandedCells ? 60 : 48)
                 }
             }
         }
     }
 
     @ViewBuilder
-    private func monthEvents(
+    private func monthEventsList(
         _ snapshot: CalendarMonthSnapshot,
         presentedAsPanel: Bool
     ) -> some View {
@@ -227,16 +356,14 @@ struct CalendarView: View {
                     .padding(.vertical, 4)
             } else {
                 ForEach(filteredEvents) { item in
+                    let accent = CategoryStyle.color(for: item.record.category?.colorToken ?? "blue")
                     Button {
                         inspectingPresentation = item
                     } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: item.record.category?.symbolName ?? "calendar")
-                                .foregroundStyle(
-                                    CategoryStyle.color(for: item.record.category?.colorToken ?? "blue")
-                                )
-                                .frame(width: 28, height: 28)
-                                .background(.quaternary, in: Circle())
+                            Circle()
+                                .fill(accent)
+                                .frame(width: 9, height: 9)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.record.title)
                                     .font(.body.weight(.medium))
@@ -272,21 +399,89 @@ struct CalendarView: View {
 
         if presentedAsPanel {
             content
-                .padding(20)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .padding(18)
+                .background(
+                    Color(uiColor: .secondarySystemGroupedBackground),
+                    in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+                )
         } else {
             content
         }
     }
 
-    private func dayCell(_ date: Date, dotColors: [Color], isSelected: Bool) -> some View {
+    private func expandedDayCell(
+        _ date: Date,
+        events: [AnniversaryPresentation],
+        isSelected: Bool
+    ) -> some View {
         let isToday = localizedCalendar.isDateInToday(date)
+        let lunarLabel = AnniversaryInsights.shortChineseLunarDay(for: date, locale: locale)
         return Button {
-            if let current = selectedDate, localizedCalendar.isDate(current, inSameDayAs: date) {
-                selectedDate = nil
-            } else {
-                selectedDate = date
+            toggleSelectedDate(date)
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 2) {
+                    Text(date, format: .dateTime.day())
+                        .font(.subheadline.monospacedDigit().weight(isToday || isSelected ? .bold : .semibold))
+                        .foregroundStyle(isSelected ? .white : (isToday ? Color.accentColor : .primary))
+                    Spacer(minLength: 0)
+                    if events.count > 1 {
+                        Text("+\(events.count - 1)")
+                            .font(.system(size: 9, weight: .bold).monospacedDigit())
+                            .foregroundStyle(isSelected ? .white.opacity(0.9) : .secondary)
+                    }
+                }
+
+                Spacer(minLength: 0)
+
+                if let first = events.first {
+                    let color = CategoryStyle.color(for: first.record.category?.colorToken ?? "blue")
+                    Text(first.record.title)
+                        .font(.system(size: 9.5, weight: .semibold))
+                        .lineLimit(1)
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .foregroundStyle(isSelected ? .white : color)
+                        .background(
+                            isSelected ? .white.opacity(0.22) : color.opacity(0.14),
+                            in: RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        )
+                } else if let lunarLabel {
+                    Text(lunarLabel)
+                        .font(.system(size: 9.5))
+                        .foregroundStyle(isSelected ? .white.opacity(0.85) : .secondary)
+                        .lineLimit(1)
+                }
             }
+            .padding(6)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .topLeading)
+            .background(
+                expandedCellBackground(isSelected: isSelected, isToday: isToday),
+                in: RoundedRectangle(cornerRadius: 12, style: .continuous)
+            )
+            .overlay {
+                if isToday && !isSelected {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.accentColor.opacity(0.55), lineWidth: 1.5)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(dayAccessibilityLabel(date, hasEvent: !events.isEmpty))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func compactDayCell(
+        _ date: Date,
+        events: [AnniversaryPresentation],
+        isSelected: Bool
+    ) -> some View {
+        let isToday = localizedCalendar.isDateInToday(date)
+        let dotColors = events.map { CategoryStyle.color(for: $0.record.category?.colorToken ?? "blue") }
+        return Button {
+            toggleSelectedDate(date)
         } label: {
             VStack(spacing: 4) {
                 Text(date, format: .dateTime.day())
@@ -308,33 +503,41 @@ struct CalendarView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 48)
             .background(
-                dayCellBackground(isSelected: isSelected, isToday: isToday),
+                compactCellBackground(isSelected: isSelected, isToday: isToday),
                 in: RoundedRectangle(cornerRadius: 12, style: .continuous)
             )
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(
-            date.formatted(date: .complete, time: .omitted)
-                + (!dotColors.isEmpty
-                    ? ", " + AppLocalization.string("has an important day", locale: locale) : "")
-        )
+        .accessibilityLabel(dayAccessibilityLabel(date, hasEvent: !events.isEmpty))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    private func dayCellBackground(isSelected: Bool, isToday: Bool) -> Color {
+    private func toggleSelectedDate(_ date: Date) {
+        if let current = selectedDate, localizedCalendar.isDate(current, inSameDayAs: date) {
+            selectedDate = nil
+        } else {
+            selectedDate = date
+        }
+    }
+
+    private func expandedCellBackground(isSelected: Bool, isToday: Bool) -> Color {
+        if isSelected { return Color.accentColor }
+        if isToday { return Color.accentColor.opacity(0.1) }
+        return Color(uiColor: .secondarySystemGroupedBackground)
+    }
+
+    private func compactCellBackground(isSelected: Bool, isToday: Bool) -> Color {
         if isSelected { return Color.accentColor }
         if isToday { return Color.accentColor.opacity(0.14) }
         return .clear
     }
 
-    private func eventColors(on date: Date, in snapshot: CalendarMonthSnapshot) -> [Color] {
+    private func events(on date: Date, in snapshot: CalendarMonthSnapshot) -> [AnniversaryPresentation] {
         guard snapshot.hasEvent(on: date, calendar: localizedCalendar) else { return [] }
-        return snapshot.events.compactMap { item -> Color? in
-            guard let next = item.occurrence.next,
-                localizedCalendar.isDate(next, inSameDayAs: date)
-            else { return nil }
-            return CategoryStyle.color(for: item.record.category?.colorToken ?? "blue")
+        return snapshot.events.filter { item in
+            guard let next = item.occurrence.next else { return false }
+            return localizedCalendar.isDate(next, inSameDayAs: date)
         }
     }
 
@@ -344,6 +547,11 @@ struct CalendarView: View {
             guard let next = item.occurrence.next else { return false }
             return localizedCalendar.isDate(next, inSameDayAs: selectedDate)
         }
+    }
+
+    private func dayAccessibilityLabel(_ date: Date, hasEvent: Bool) -> String {
+        date.formatted(date: .complete, time: .omitted)
+            + (hasEvent ? ", " + AppLocalization.string("has an important day", locale: locale) : "")
     }
 
     private var isDisplayingCurrentMonth: Bool {

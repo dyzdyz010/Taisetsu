@@ -63,13 +63,15 @@ struct AnniversaryCompactHighlightRow: View {
 
     var body: some View {
         let accent = CategoryStyle.color(for: presentation.record.category?.colorToken ?? "blue")
+        let progress = AnniversaryInsights.cycleProgress(for: presentation.occurrence)
+
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 3, style: .continuous)
                 .fill(accent)
                 .frame(width: 4)
                 .padding(.vertical, 2)
 
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Image(systemName: presentation.record.category?.symbolName ?? "calendar")
                         .font(.caption.weight(.semibold))
@@ -81,6 +83,11 @@ struct AnniversaryCompactHighlightRow: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     Spacer()
+                    if let progress {
+                        Text(progress, format: .percent.precision(.fractionLength(0)))
+                            .font(.caption2.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(accent)
+                    }
                     if presentation.record.isPinned {
                         Image(systemName: "pin.fill")
                             .font(.caption2)
@@ -107,6 +114,18 @@ struct AnniversaryCompactHighlightRow: View {
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
+                }
+                if let progress {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule()
+                                .fill(accent.opacity(0.16))
+                            Capsule()
+                                .fill(accent)
+                                .frame(width: max(6, geo.size.width * progress))
+                        }
+                    }
+                    .frame(height: 4)
                 }
             }
         }

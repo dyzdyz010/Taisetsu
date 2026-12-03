@@ -1,4 +1,5 @@
 import SwiftUI
+import TaisetsuCore
 import Testing
 
 @testable import Taisetsu
@@ -119,5 +120,63 @@ struct AdaptiveLayoutTests {
         )
         #expect(sideInsets.trailing == 32)
         #expect(sideInsets.top == 0)
+    }
+
+    @Test func insightsComputeCycleProgressBreakdownAndRoundMilestones() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let original = calendar.date(from: DateComponents(year: 2024, month: 9, day: 18))!
+        let previous = calendar.date(from: DateComponents(year: 2026, month: 9, day: 18))!
+        let next = calendar.date(from: DateComponents(year: 2027, month: 9, day: 18))!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 3))!
+
+        let occurrence = Occurrence(
+            original: original,
+            previous: previous,
+            next: next,
+            elapsed: nil,
+            remaining: nil,
+            state: .upcoming
+        )
+
+        let progress = try #require(
+            AnniversaryInsights.cycleProgress(for: occurrence, now: now, calendar: calendar)
+        )
+        #expect(progress > 0.20 && progress < 0.22)
+
+        let breakdown = AnniversaryInsights.breakdown(
+            for: occurrence,
+            mode: .countdown,
+            now: now,
+            calendar: calendar
+        )
+        #expect(breakdown == AnniversaryTimeBreakdown(years: 0, months: 9, days: 15))
+
+        let milestone = try #require(
+            AnniversaryInsights.nextMilestone(for: occurrence, now: now, calendar: calendar)
+        )
+        #expect(milestone.dayNumber == 1_000)
+        #expect(milestone.remainingDays == 194)
+        #expect(milestone.progress > 0.80 && milestone.progress < 0.81)
+    }
+
+    @Test func shortChineseLunarDayOnlyAppearsInChineseLocales() {
+        let shanghai = TimeZone(identifier: "Asia/Shanghai")!
+        let date = ISO8601DateFormatter().date(from: "2026-09-14T04:00:00Z")!
+
+        #expect(
+            AnniversaryInsights.shortChineseLunarDay(
+                for: date,
+                locale: Locale(identifier: "zh_Hans_CN"),
+                timeZone: shanghai
+            ) == "初四"
+        )
+        #expect(
+            AnniversaryInsights.shortChineseLunarDay(
+                for: date,
+                locale: Locale(identifier: "en_US"),
+                timeZone: shanghai
+            ) == nil
+        )
     }
 }

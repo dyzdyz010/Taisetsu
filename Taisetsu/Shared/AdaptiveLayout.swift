@@ -17,6 +17,11 @@ enum TaisetsuFoldPosture: Equatable, Sendable {
         return false
     }
 
+    var isBook: Bool {
+        if case .book = self { return true }
+        return false
+    }
+
     var angleDegrees: Double? {
         switch self {
         case .standard: nil

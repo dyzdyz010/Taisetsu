@@ -99,6 +99,22 @@ struct AppLocalizationTests {
             #expect(AppLocalization.string("Upcoming Dates", locale: locale) == upcoming)
             #expect(AppLocalization.string("Preview", locale: locale) == preview)
         }
+
+        let editorialCases = [
+            ("en_US", "Focus", "Cycle", "Time Breakdown", "Next Upcoming"),
+            ("zh_Hans_CN", "专注", "周期", "时间刻度", "下月预告"),
+            ("zh_Hant_TW", "專注", "週期", "時間刻度", "下月預告"),
+            ("nb_NO", "Fokus", "Syklus", "Tidsinndeling", "Neste kommende"),
+            ("de_DE", "Fokus", "Zyklus", "Zeitaufschlüsselung", "Nächstes Ereignis"),
+        ]
+
+        for (identifier, focus, cycle, breakdown, nextUp) in editorialCases {
+            let locale = Locale(identifier: identifier)
+            #expect(AppLocalization.string("Focus", locale: locale) == focus)
+            #expect(AppLocalization.string("Cycle", locale: locale) == cycle)
+            #expect(AppLocalization.string("Time Breakdown", locale: locale) == breakdown)
+            #expect(AppLocalization.string("Next Upcoming", locale: locale) == nextUp)
+        }
     }
 
     @Test func unsupportedLocalesFallBackToEnglish() {

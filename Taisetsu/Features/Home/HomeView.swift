@@ -11,6 +11,7 @@ struct HomeView: View {
     @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var preferredCompactColumn = NavigationSplitViewColumn.sidebar
     @State private var foldPosture = TaisetsuFoldPosture.standard
+    @State private var isFocusCanvas = false
     @State private var showingNew = false
     @State private var editingRecord: AnniversaryRecord?
     @State private var showingFilters = false
@@ -61,7 +62,7 @@ struct HomeView: View {
                         addItem
                     }
                 }
-                .navigationSplitViewColumnWidth(min: 320, ideal: 380, max: 460)
+                .navigationSplitViewColumnWidth(min: 310, ideal: 360, max: 430)
         } detail: {
             detail
         }
@@ -77,12 +78,17 @@ struct HomeView: View {
         .onChange(of: selectedID) {
             preferredCompactColumn = selectedID == nil ? .sidebar : .detail
         }
-        .onChange(of: foldPosture.isTabletop) { _, isTabletop in
-            if isTabletop && viewModel.detailPresentation(selectedID: selectedID) != nil {
-                columnVisibility = .detailOnly
-            } else {
-                columnVisibility = .all
+        .onChange(of: horizontalSizeClass) { _, newClass in
+            if newClass != .regular {
+                isFocusCanvas = false
             }
+            syncColumnVisibility()
+        }
+        .onChange(of: foldPosture) {
+            syncColumnVisibility()
+        }
+        .onChange(of: isFocusCanvas) {
+            syncColumnVisibility()
         }
         .onChange(of: viewModel.sections) {
             if let selectedID, !viewModel.containsRecord(id: selectedID) {
@@ -155,11 +161,17 @@ struct HomeView: View {
 
     private var content: some View {
         List(selection: $selectedID) {
+            if horizontalSizeClass == .regular, !viewModel.categories.isEmpty {
+                categoryIndexStrip
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 6, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
             if let hero = viewModel.hero {
                 heroRow(hero)
                     .accessibilityAddTraits(isShownInDetail(hero) ? .isSelected : [])
                     .tag(hero.id)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 12, trailing: 16))
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 12, trailing: 16))
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
             }
@@ -170,6 +182,61 @@ struct HomeView: View {
         }
         .listStyle(.plain)
         .refreshable { viewModel.load() }
+    }
+
+    private var categoryIndexStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                indexPill(
+                    title: "All",
+                    symbol: nil,
+                    accent: .primary,
+                    isSelected: viewModel.categoryID == nil
+                ) {
+                    viewModel.categoryID = nil
+                }
+                ForEach(viewModel.categories) { category in
+                    indexPill(
+                        title: category.displayName(),
+                        symbol: category.symbolName,
+                        accent: CategoryStyle.color(for: category.colorToken),
+                        isSelected: viewModel.categoryID == category.id
+                    ) {
+                        viewModel.categoryID = viewModel.categoryID == category.id ? nil : category.id
+                    }
+                }
+            }
+            .padding(.vertical, 2)
+        }
+    }
+
+    private func indexPill(
+        title: String,
+        symbol: String?,
+        accent: Color,
+        isSelected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                if let symbol {
+                    Image(systemName: symbol)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(isSelected ? .white : accent)
+                }
+                Text(LocalizedStringKey(title))
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 11)
+            .padding(.vertical, 6)
+            .foregroundStyle(isSelected ? Color.white : Color.primary)
+            .background(
+                isSelected ? (symbol == nil ? Color.accentColor : accent) : Color(uiColor: .secondarySystemFill),
+                in: Capsule()
+            )
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder
@@ -191,6 +258,7 @@ struct HomeView: View {
                 presentation: presentation,
                 foldPosture: foldPosture,
                 standCandidates: standCandidates,
+                isFocusCanvas: $isFocusCanvas,
                 onSelectStandCandidate: { id in
                     selectedID = id
                 },
@@ -210,6 +278,13 @@ struct HomeView: View {
 
     private var standCandidates: [AnniversaryPresentation] {
         Array(viewModel.sections.all.prefix(8))
+    }
+
+    private func syncColumnVisibility() {
+        let wantsFullCanvas =
+            (foldPosture.isTabletop || foldPosture.isBook || isFocusCanvas)
+            && viewModel.detailPresentation(selectedID: selectedID) != nil
+        columnVisibility = wantsFullCanvas ? .detailOnly : .all
     }
 
     private func consumeRequestedDeepLink() {
