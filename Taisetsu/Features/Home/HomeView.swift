@@ -5,19 +5,24 @@ struct HomeView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     let repository: AnniversaryRepository
     let reconciliationCoordinator: ReconciliationCoordinator
+    @Binding var requestedAnniversaryID: UUID?
     @State private var viewModel: HomeViewModel
     @State private var selectedID: UUID?
+    @State private var columnVisibility = NavigationSplitViewVisibility.all
     @State private var preferredCompactColumn = NavigationSplitViewColumn.sidebar
+    @State private var foldPosture = TaisetsuFoldPosture.standard
     @State private var showingNew = false
     @State private var editingRecord: AnniversaryRecord?
     @State private var showingFilters = false
 
     init(
         repository: AnniversaryRepository,
-        reconciliationCoordinator: ReconciliationCoordinator
+        reconciliationCoordinator: ReconciliationCoordinator,
+        requestedAnniversaryID: Binding<UUID?> = .constant(nil)
     ) {
         self.repository = repository
         self.reconciliationCoordinator = reconciliationCoordinator
+        _requestedAnniversaryID = requestedAnniversaryID
         _viewModel = State(initialValue: HomeViewModel(repository: repository))
         #if DEBUG
             let screenshotSection = AppStoreScreenshotData.initialSection(in: CommandLine.arguments)
@@ -32,7 +37,10 @@ struct HomeView: View {
     var body: some View {
         // List beside detail on regular width; collapses to a push stack on compact width. Keeping
         // one split view across size classes preserves the selection as iPhone Duo opens and closes.
-        NavigationSplitView(preferredCompactColumn: $preferredCompactColumn) {
+        NavigationSplitView(
+            columnVisibility: $columnVisibility,
+            preferredCompactColumn: $preferredCompactColumn
+        ) {
             list
                 .navigationTitle("Taisetsu")
                 .searchable(text: $viewModel.query, prompt: "Search names, notes, categories, or tags")
@@ -58,14 +66,29 @@ struct HomeView: View {
             detail
         }
         .navigationSplitViewStyle(.balanced)
-        .onAppear(perform: viewModel.load)
+        .taisetsuObserveFoldPosture($foldPosture)
+        .onAppear {
+            viewModel.load()
+            consumeRequestedDeepLink()
+        }
+        .onChange(of: requestedAnniversaryID) {
+            consumeRequestedDeepLink()
+        }
         .onChange(of: selectedID) {
             preferredCompactColumn = selectedID == nil ? .sidebar : .detail
+        }
+        .onChange(of: foldPosture.isTabletop) { _, isTabletop in
+            if isTabletop && viewModel.detailPresentation(selectedID: selectedID) != nil {
+                columnVisibility = .detailOnly
+            } else {
+                columnVisibility = .all
+            }
         }
         .onChange(of: viewModel.sections) {
             if let selectedID, !viewModel.containsRecord(id: selectedID) {
                 self.selectedID = nil
             }
+            consumeRequestedDeepLink()
         }
         .sheet(isPresented: $showingNew) {
             AnniversaryEditorView(repository: repository) { _, _ in
@@ -133,13 +156,7 @@ struct HomeView: View {
     private var content: some View {
         List(selection: $selectedID) {
             if let hero = viewModel.hero {
-                AnniversaryHeroCard(presentation: hero)
-                    .overlay {
-                        if horizontalSizeClass == .regular, isShownInDetail(hero) {
-                            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                                .strokeBorder(Color.accentColor, lineWidth: 3)
-                        }
-                    }
+                heroRow(hero)
                     .accessibilityAddTraits(isShownInDetail(hero) ? .isSelected : [])
                     .tag(hero.id)
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 12, trailing: 16))
@@ -156,10 +173,27 @@ struct HomeView: View {
     }
 
     @ViewBuilder
+    private func heroRow(_ hero: AnniversaryPresentation) -> some View {
+        if horizontalSizeClass == .regular {
+            AnniversaryCompactHighlightRow(
+                presentation: hero,
+                isSelected: isShownInDetail(hero)
+            )
+        } else {
+            AnniversaryHeroCard(presentation: hero)
+        }
+    }
+
+    @ViewBuilder
     private var detail: some View {
         if let presentation = viewModel.detailPresentation(selectedID: selectedID) {
             AnniversaryDetailView(
                 presentation: presentation,
+                foldPosture: foldPosture,
+                standCandidates: standCandidates,
+                onSelectStandCandidate: { id in
+                    selectedID = id
+                },
                 onEdit: {
                     selectedID = presentation.id
                     editingRecord = presentation.record
@@ -172,6 +206,19 @@ struct HomeView: View {
         } else if viewModel.state == .content {
             ContentUnavailableView.search(text: viewModel.query)
         }
+    }
+
+    private var standCandidates: [AnniversaryPresentation] {
+        Array(viewModel.sections.all.prefix(8))
+    }
+
+    private func consumeRequestedDeepLink() {
+        guard let targetID = requestedAnniversaryID,
+            viewModel.containsRecord(id: targetID)
+        else { return }
+        selectedID = targetID
+        preferredCompactColumn = .detail
+        requestedAnniversaryID = nil
     }
 
     private func isShownInDetail(_ presentation: AnniversaryPresentation) -> Bool {
@@ -256,6 +303,7 @@ private struct FilterView: View {
             .taisetsuReadableForm()
             .navigationTitle("Filter")
             .navigationBarTitleDisplayMode(.inline)
+            .taisetsuCompactSheetToolbar()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done", systemImage: "checkmark") { dismiss() }

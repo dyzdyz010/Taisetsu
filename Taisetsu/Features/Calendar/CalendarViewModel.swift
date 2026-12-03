@@ -45,6 +45,10 @@ final class CalendarViewModel {
         displayedMonth = calendar.date(byAdding: .month, value: value, to: displayedMonth)!
     }
 
+    func jumpToToday(calendar: Calendar, now: Date = .now) {
+        displayedMonth = calendar.startOfDay(for: now)
+    }
+
     func refresh(calendar: Calendar, timeZone: TimeZone) async {
         let requestedMonth = displayedMonth
         let currentRequestID = UUID()

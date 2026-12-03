@@ -65,6 +65,10 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+        CFBundleURLTypes:
+          - CFBundleURLName: com.dyz.Taisetsu
+            CFBundleURLSchemes:
+              - taisetsu
     entitlements:
       path: Taisetsu/Taisetsu.entitlements
       properties:

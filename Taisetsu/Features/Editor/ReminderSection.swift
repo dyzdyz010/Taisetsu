@@ -43,6 +43,7 @@ struct ReminderSection: View {
                 }
                 .navigationTitle("On Event Day")
                 .navigationBarTitleDisplayMode(.inline)
+                .taisetsuCompactSheetToolbar()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel", systemImage: "xmark") { isShowingSameDayTime = false }
@@ -59,7 +60,8 @@ struct ReminderSection: View {
                     }
                 }
             }
-            .presentationDetents([.height(220)])
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
         }
     }
 

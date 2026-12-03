@@ -6,6 +6,7 @@ struct AnniversaryHeroCard: View {
     let presentation: AnniversaryPresentation
 
     var body: some View {
+        let accent = CategoryStyle.color(for: presentation.record.category?.colorToken ?? "blue")
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Label(
@@ -35,7 +36,7 @@ struct AnniversaryHeroCard: View {
             if let next = presentation.occurrence.next {
                 Text(AnniversaryFormatters.date(next, isAllDay: presentation.record.isAllDay))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.white.opacity(0.85))
             }
         }
         .foregroundStyle(.white)
@@ -43,16 +44,84 @@ struct AnniversaryHeroCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             LinearGradient(
-                colors: [
-                    CategoryStyle.color(for: presentation.record.category?.colorToken ?? "blue"),
-                    CategoryStyle.color(for: presentation.record.category?.colorToken ?? "blue").opacity(
-                        0.68),
-                ],
+                colors: [accent, accent.opacity(0.68)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             ),
             in: RoundedRectangle(cornerRadius: 24, style: .continuous)
         )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Compact spotlight row used in regular-width split layouts so the sidebar does not duplicate
+/// the full-bleed hero header already displayed in the adjacent detail column.
+struct AnniversaryCompactHighlightRow: View {
+    @Environment(\.locale) private var locale
+    let presentation: AnniversaryPresentation
+    let isSelected: Bool
+
+    var body: some View {
+        let accent = CategoryStyle.color(for: presentation.record.category?.colorToken ?? "blue")
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(accent)
+                .frame(width: 4)
+                .padding(.vertical, 2)
+
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Image(systemName: presentation.record.category?.symbolName ?? "calendar")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(accent)
+                    Text(
+                        presentation.record.category?.name
+                            ?? AppLocalization.string("Nearest Important Day", locale: locale)
+                    )
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    Spacer()
+                    if presentation.record.isPinned {
+                        Image(systemName: "pin.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel("Pinned")
+                    }
+                }
+                Text(presentation.record.title)
+                    .font(.headline)
+                    .lineLimit(1)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(
+                        AnniversaryFormatters.relative(
+                            presentation.occurrence,
+                            mode: presentation.record.displayMode,
+                            locale: locale
+                        )
+                    )
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(accent)
+                    Spacer()
+                    if let next = presentation.occurrence.next {
+                        Text(next, format: .dateTime.month().day())
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(accent.opacity(isSelected ? 0.14 : 0.08))
+        )
+        .overlay {
+            if isSelected {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(accent.opacity(0.65), lineWidth: 1.5)
+            }
+        }
         .accessibilityElement(children: .combine)
     }
 }

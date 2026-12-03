@@ -1,4 +1,5 @@
 import SwiftUI
+import TaisetsuCore
 
 struct AppRootView: View {
     private enum AppSection: String, CaseIterable, Identifiable {
@@ -33,6 +34,7 @@ struct AppRootView: View {
     @Environment(\.scenePhase) private var scenePhase
     let dependencies: AppDependencies
     @State private var selectedSection: AppSection
+    @State private var requestedAnniversaryID: UUID?
 
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
@@ -62,6 +64,11 @@ struct AppRootView: View {
                 proxy.size.width >= Self.sidebarDefaultMinimumWidth ? .sidebar : .tabBar
             )
         }
+        .onOpenURL { url in
+            guard let id = AnniversaryDeepLink.anniversaryID(from: url) else { return }
+            selectedSection = .home
+            requestedAnniversaryID = id
+        }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
             #if DEBUG
@@ -77,10 +84,14 @@ struct AppRootView: View {
         case .home:
             HomeView(
                 repository: dependencies.repository,
-                reconciliationCoordinator: dependencies.reconciliationCoordinator
+                reconciliationCoordinator: dependencies.reconciliationCoordinator,
+                requestedAnniversaryID: $requestedAnniversaryID
             )
         case .calendar:
-            CalendarView(repository: dependencies.repository)
+            CalendarView(
+                repository: dependencies.repository,
+                reconciliationCoordinator: dependencies.reconciliationCoordinator
+            )
         case .settings:
             SettingsView(
                 repository: dependencies.repository,

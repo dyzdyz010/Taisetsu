@@ -10,9 +10,9 @@ final class TaisetsuUITests: XCTestCase {
         let app = makeApplication()
         app.launch()
 
-        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.tabBars.buttons["日历"].exists)
-        XCTAssertTrue(app.tabBars.buttons["设置"].exists)
+        XCTAssertTrue(tabButton("首页", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(tabButton("日历", in: app).exists)
+        XCTAssertTrue(tabButton("设置", in: app).exists)
 
         let addButton = app.buttons["add-anniversary"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5))
@@ -112,12 +112,13 @@ final class TaisetsuUITests: XCTestCase {
         XCTAssertTrue(app.pickers["date-wheel-month"].exists)
         XCTAssertTrue(app.pickers["date-wheel-day"].exists)
 
-        app.swipeUp()
         let recurrenceToggle = app.switches["recurrence-enabled"]
+        scrollEditor(app, until: recurrenceToggle)
         XCTAssertTrue(recurrenceToggle.waitForExistence(timeout: 3))
         recurrenceToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        app.swipeUp()
-        XCTAssertTrue(app.steppers["recurrence-interval"].waitForExistence(timeout: 3))
+        let interval = app.steppers["recurrence-interval"]
+        scrollEditor(app, until: interval)
+        XCTAssertTrue(interval.waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["recurrence-unit"].waitForExistence(timeout: 3))
         XCTAssertTrue(
             app.descendants(matching: .any)["next-occurrence-preview"].waitForExistence(timeout: 3)
@@ -133,13 +134,13 @@ final class TaisetsuUITests: XCTestCase {
         XCTAssertTrue(addButton.waitForExistence(timeout: 5))
         addButton.tap()
 
-        app.swipeUp()
         let recurrenceToggle = app.switches["recurrence-enabled"]
+        scrollEditor(app, until: recurrenceToggle)
         XCTAssertTrue(recurrenceToggle.waitForExistence(timeout: 3))
         recurrenceToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        app.swipeUp()
 
         let recurrenceUnit = app.buttons["recurrence-unit"]
+        scrollEditor(app, until: recurrenceUnit)
         XCTAssertTrue(recurrenceUnit.waitForExistence(timeout: 3))
         recurrenceUnit.tap()
 
@@ -154,9 +155,9 @@ final class TaisetsuUITests: XCTestCase {
         let addButton = app.buttons["add-anniversary"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5))
         addButton.tap()
-        app.swipeUp()
 
         let countStyle = app.descendants(matching: .any)["count-style"]
+        scrollEditor(app, until: countStyle)
         XCTAssertTrue(countStyle.waitForExistence(timeout: 3))
         countStyle.tap()
 
@@ -201,10 +202,29 @@ final class TaisetsuUITests: XCTestCase {
         let app = makeApplication(language: "en")
         app.launch()
 
-        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.tabBars.buttons["Calendar"].exists)
-        XCTAssertTrue(app.tabBars.buttons["Settings"].exists)
+        XCTAssertTrue(tabButton("Home", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(tabButton("Calendar", in: app).exists)
+        XCTAssertTrue(tabButton("Settings", in: app).exists)
         XCTAssertTrue(app.navigationBars["Taisetsu"].exists)
+    }
+
+    @MainActor
+    func testCalendarTodayJumpReturnsToCurrentMonth() throws {
+        let app = makeApplication(language: "en")
+        app.launch()
+
+        let calendarTab = tabButton("Calendar", in: app)
+        XCTAssertTrue(calendarTab.waitForExistence(timeout: 5))
+        calendarTab.tap()
+
+        let next = app.buttons["calendar-next-month"]
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        let initialTitle = app.staticTexts["calendar-month-title"].label
+        next.tap()
+        let today = app.buttons["calendar-today"]
+        XCTAssertTrue(today.waitForExistence(timeout: 5))
+        today.tap()
+        XCTAssertEqual(app.staticTexts["calendar-month-title"].label, initialTitle)
     }
 
     @MainActor
@@ -335,6 +355,13 @@ final class TaisetsuUITests: XCTestCase {
                     thenDragTo: form.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.2))
                 )
         }
+    }
+
+    @MainActor
+    private func tabButton(_ title: String, in app: XCUIApplication) -> XCUIElement {
+        let horizontalTab = app.tabBars.buttons[title]
+        if horizontalTab.exists { return horizontalTab }
+        return app.buttons[title].firstMatch
     }
 
     @MainActor
