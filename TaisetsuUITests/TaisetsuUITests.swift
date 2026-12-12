@@ -75,7 +75,7 @@ final class TaisetsuUITests: XCTestCase {
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCTAssertTrue(app.buttons["add-anniversary"].waitForExistence(timeout: 5))
         XCTAssertFalse(system.alerts.firstMatch.exists)
-        app.tabBars.buttons["Settings"].tap()
+        tabButton("Settings", in: app).tap()
         app.buttons["calendar-sync-settings"].tap()
         let enable = app.buttons["Enable Automatic Sync"]
         XCTAssertTrue(enable.waitForExistence(timeout: 3))
@@ -95,7 +95,7 @@ final class TaisetsuUITests: XCTestCase {
         deny.tap()
         XCTAssertTrue(permission.waitForNonExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["Calendar access is not available"].waitForExistence(timeout: 5))
-        app.tabBars.buttons["Home"].tap()
+        tabButton("Home", in: app).tap()
         XCTAssertTrue(app.buttons["add-anniversary"].waitForExistence(timeout: 3))
     }
 
@@ -178,7 +178,7 @@ final class TaisetsuUITests: XCTestCase {
         let app = makeApplication(language: "en")
         app.launch()
 
-        let calendarTab = app.tabBars.buttons["Calendar"]
+        let calendarTab = tabButton("Calendar", in: app)
         XCTAssertTrue(calendarTab.waitForExistence(timeout: 5))
         calendarTab.tap()
         let next = app.buttons["calendar-next-month"]
@@ -324,9 +324,8 @@ final class TaisetsuUITests: XCTestCase {
             let app = makeApplication(language: language, locale: locale)
             app.launch()
 
-            let settingsTab = app.tabBars.buttons.element(boundBy: 2)
+            let settingsTab = tabButton(settingsTitle, in: app)
             XCTAssertTrue(settingsTab.waitForExistence(timeout: 5))
-            XCTAssertEqual(settingsTab.label, settingsTitle)
             settingsTab.tap()
             XCTAssertTrue(app.navigationBars[settingsTitle].waitForExistence(timeout: 3))
 
