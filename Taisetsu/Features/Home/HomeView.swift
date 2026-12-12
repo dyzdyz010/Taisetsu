@@ -56,11 +56,15 @@ struct HomeView: View {
                             showingFilters = true
                         }
                     }
-                    if #available(iOS 27.0, *) {
-                        addItem.visibilityPriority(.high)
-                    } else {
+                    #if compiler(>=6.4)
+                        if #available(iOS 27.0, *) {
+                            addItem.visibilityPriority(.high)
+                        } else {
+                            addItem
+                        }
+                    #else
                         addItem
-                    }
+                    #endif
                 }
                 .navigationSplitViewColumnWidth(min: 310, ideal: 360, max: 430)
         } detail: {

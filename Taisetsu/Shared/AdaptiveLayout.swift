@@ -166,35 +166,43 @@ struct TaisetsuSplitArrangement<Primary: View, Secondary: View>: View {
     }
 
     var body: some View {
-        if #available(iOS 27.1, *) {
-            ArrangementView {
-                primary()
-                    .splitArrangementLayoutRatio(
-                        idealHorizontal: primaryHorizontalRatio,
-                        idealVertical: primaryVerticalRatio
-                    )
-            } secondary: {
-                secondary()
-            }
-            .arrangementViewStyle(.split.axes(axes))
-        } else {
-            GeometryReader { proxy in
-                let composition = TaisetsuAdaptiveLayout.contentComposition(
-                    availableSize: proxy.size,
-                    horizontalSizeClass: horizontalSizeClass
-                )
-                if composition == .twoColumns && axes.contains(.horizontal) {
-                    HStack(alignment: .top, spacing: TaisetsuAdaptiveLayout.columnSpacing) {
-                        primary().frame(maxWidth: .infinity, maxHeight: .infinity)
-                        secondary().frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                } else {
-                    VStack(spacing: 16) {
-                        primary()
-                        secondary()
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        #if compiler(>=6.4)
+            if #available(iOS 27.1, *) {
+                ArrangementView {
+                    primary()
+                        .splitArrangementLayoutRatio(
+                            idealHorizontal: primaryHorizontalRatio,
+                            idealVertical: primaryVerticalRatio
+                        )
+                } secondary: {
+                    secondary()
                 }
+                .arrangementViewStyle(.split.axes(axes))
+            } else {
+                fallbackBody
+            }
+        #else
+            fallbackBody
+        #endif
+    }
+
+    private var fallbackBody: some View {
+        GeometryReader { proxy in
+            let composition = TaisetsuAdaptiveLayout.contentComposition(
+                availableSize: proxy.size,
+                horizontalSizeClass: horizontalSizeClass
+            )
+            if composition == .twoColumns && axes.contains(.horizontal) {
+                HStack(alignment: .top, spacing: TaisetsuAdaptiveLayout.columnSpacing) {
+                    primary().frame(maxWidth: .infinity, maxHeight: .infinity)
+                    secondary().frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            } else {
+                VStack(spacing: 16) {
+                    primary()
+                    secondary()
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
     }
@@ -207,41 +215,47 @@ private struct TaisetsuFoldPostureModifier: ViewModifier {
     @State private var activeDivisionFrame: CGRect?
 
     func body(content: Content) -> some View {
-        if #available(iOS 27.1, *) {
-            content
-                .background {
-                    GeometryReader { proxy in
-                        let division = proxy.reservedRegions(kind: .division)
-                            .first(where: \.isActive)?.frame
-                        Color.clear
-                            .onAppear { updateDivision(division) }
-                            .onChange(of: division) { _, newValue in
-                                updateDivision(newValue)
-                            }
+        #if compiler(>=6.4)
+            if #available(iOS 27.1, *) {
+                content
+                    .background {
+                        GeometryReader { proxy in
+                            let division = proxy.reservedRegions(kind: .division)
+                                .first(where: \.isActive)?.frame
+                            Color.clear
+                                .onAppear { updateDivision(division) }
+                                .onChange(of: division) { _, newValue in
+                                    updateDivision(newValue)
+                                }
+                        }
                     }
-                }
-                .onHingeChange { _, newContext in
-                    guard let hinge = newContext.hinge else {
-                        hingeState = nil
-                        angleDegrees = nil
+                    .onHingeChange { _, newContext in
+                        guard let hinge = newContext.hinge else {
+                            hingeState = nil
+                            angleDegrees = nil
+                            recompute()
+                            return
+                        }
+                        hingeState = mappedState(hinge.status)
+                        angleDegrees = hinge.angle.degrees
                         recompute()
-                        return
                     }
-                    hingeState = mappedState(hinge.status)
-                    angleDegrees = hinge.angle.degrees
-                    recompute()
-                }
-        } else {
+            } else {
+                content
+            }
+        #else
             content
-        }
+        #endif
     }
 
-    @available(iOS 27.1, *)
-    private func mappedState(_ status: DeviceHinge.Status) -> TaisetsuHingeState {
-        if status == .closed { return .closed }
-        if status == .partiallyOpen { return .partiallyOpen }
-        return .fullyOpen
-    }
+    #if compiler(>=6.4)
+        @available(iOS 27.1, *)
+        private func mappedState(_ status: DeviceHinge.Status) -> TaisetsuHingeState {
+            if status == .closed { return .closed }
+            if status == .partiallyOpen { return .partiallyOpen }
+            return .fullyOpen
+        }
+    #endif
 
     private func updateDivision(_ frame: CGRect?) {
         activeDivisionFrame = frame
@@ -264,31 +278,35 @@ private struct TaisetsuOcclusionClearanceModifier: ViewModifier {
     @State private var insets = EdgeInsets()
 
     func body(content: Content) -> some View {
-        if #available(iOS 27.1, *) {
-            content
-                .padding(insets)
-                .background {
-                    GeometryReader { proxy in
-                        let frames = proxy.reservedRegions(kind: .occlusion)
-                            .filter(\.isActive)
-                            .map(\.frame)
-                        let computed = TaisetsuAdaptiveLayout.occlusionClearanceInsets(
-                            occlusionFrames: frames,
-                            in: proxy.size
-                        )
-                        Color.clear
-                            .onAppear { insets = computed }
-                            .onChange(of: frames) { _, newFrames in
-                                insets = TaisetsuAdaptiveLayout.occlusionClearanceInsets(
-                                    occlusionFrames: newFrames,
-                                    in: proxy.size
-                                )
-                            }
+        #if compiler(>=6.4)
+            if #available(iOS 27.1, *) {
+                content
+                    .padding(insets)
+                    .background {
+                        GeometryReader { proxy in
+                            let frames = proxy.reservedRegions(kind: .occlusion)
+                                .filter(\.isActive)
+                                .map(\.frame)
+                            let computed = TaisetsuAdaptiveLayout.occlusionClearanceInsets(
+                                occlusionFrames: frames,
+                                in: proxy.size
+                            )
+                            Color.clear
+                                .onAppear { insets = computed }
+                                .onChange(of: frames) { _, newFrames in
+                                    insets = TaisetsuAdaptiveLayout.occlusionClearanceInsets(
+                                        occlusionFrames: newFrames,
+                                        in: proxy.size
+                                    )
+                                }
+                        }
                     }
-                }
-        } else {
+            } else {
+                content
+            }
+        #else
             content
-        }
+        #endif
     }
 }
 
@@ -303,11 +321,15 @@ extension View {
     /// vertical bar on iPhone Duo's compact outer display.
     @ViewBuilder
     func taisetsuCompactSheetToolbar() -> some View {
-        if #available(iOS 27.1, *) {
-            toolbarVerticalBehavior(.disabled)
-        } else {
+        #if compiler(>=6.4)
+            if #available(iOS 27.1, *) {
+                toolbarVerticalBehavior(.disabled)
+            } else {
+                self
+            }
+        #else
             self
-        }
+        #endif
     }
 
     func taisetsuObserveFoldPosture(_ posture: Binding<TaisetsuFoldPosture>) -> some View {

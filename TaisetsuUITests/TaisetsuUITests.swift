@@ -112,10 +112,7 @@ final class TaisetsuUITests: XCTestCase {
         XCTAssertTrue(app.pickers["date-wheel-month"].exists)
         XCTAssertTrue(app.pickers["date-wheel-day"].exists)
 
-        let recurrenceToggle = app.switches["recurrence-enabled"]
-        scrollEditor(app, until: recurrenceToggle)
-        XCTAssertTrue(recurrenceToggle.waitForExistence(timeout: 3))
-        recurrenceToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        enableRecurrence(in: app)
         let interval = app.steppers["recurrence-interval"]
         scrollEditor(app, until: interval)
         XCTAssertTrue(interval.waitForExistence(timeout: 3))
@@ -134,17 +131,14 @@ final class TaisetsuUITests: XCTestCase {
         XCTAssertTrue(addButton.waitForExistence(timeout: 5))
         addButton.tap()
 
-        let recurrenceToggle = app.switches["recurrence-enabled"]
-        scrollEditor(app, until: recurrenceToggle)
-        XCTAssertTrue(recurrenceToggle.waitForExistence(timeout: 3))
-        recurrenceToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        enableRecurrence(in: app)
 
         let recurrenceUnit = app.buttons["recurrence-unit"]
         scrollEditor(app, until: recurrenceUnit)
-        XCTAssertTrue(recurrenceUnit.waitForExistence(timeout: 3))
+        XCTAssertTrue(recurrenceUnit.waitForExistence(timeout: 5))
         recurrenceUnit.tap()
 
-        XCTAssertTrue(app.buttons["Week"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["Week"].waitForExistence(timeout: 5))
     }
 
     @MainActor
@@ -339,6 +333,25 @@ final class TaisetsuUITests: XCTestCase {
 
             app.terminate()
         }
+    }
+
+    @MainActor
+    private func enableRecurrence(in app: XCUIApplication) {
+        let recurrenceToggle = app.switches["recurrence-enabled"]
+        scrollEditor(app, until: recurrenceToggle)
+        XCTAssertTrue(recurrenceToggle.waitForExistence(timeout: 5))
+        for _ in 0..<3 {
+            if recurrenceToggle.value as? String == "1" { return }
+            recurrenceToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+            if recurrenceToggle.value as? String == "1" { return }
+            let form = app.collectionViews["anniversary-editor-form"]
+            form.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.7))
+                .press(
+                    forDuration: 0.05,
+                    thenDragTo: form.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.35))
+                )
+        }
+        XCTAssertEqual(recurrenceToggle.value as? String, "1")
     }
 
     /// Drags along the form's leading margin so the gesture never starts on a date wheel, which
