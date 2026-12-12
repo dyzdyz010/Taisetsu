@@ -1,93 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-  "This important day will be permanently deleted. This cannot be undone." : {
-    "extractionState" : "manual",
-    "localizations" : {
-      "de" : {
-        "stringUnit" : {
-          "state" : "translated",
-          "value" : "Dieser wichtige Tag wird dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden."
-        }
-      },
-      "nb" : {
-        "stringUnit" : {
-          "state" : "translated",
-          "value" : "Denne viktige dagen blir slettet permanent. Dette kan ikke angres."
-        }
-      },
-      "zh-Hans" : {
-        "stringUnit" : {
-          "state" : "translated",
-          "value" : "此条目将被永久删除，此操作无法撤销。"
-        }
-      },
-      "zh-Hant" : {
-        "stringUnit" : {
-          "state" : "translated",
-          "value" : "此項目將被永久刪除，此操作無法復原。"
-        }
-      }
-    }
-  },
-  "Delete Important Day?" : {
-    "extractionState" : "manual",
-    "localizations" : {
-      "de" : {
-        "stringUnit" : {
-          "state" : "translated",
-          "value" : "Wichtigen Tag löschen?"
-        }
-      },
-      "nb" : {
-        "stringUnit" : {
-          "state" : "translated",
-          "value" : "Slette viktig dag?"
-        }
-      },
-      "zh-Hans" : {
-        "stringUnit" : {
-          "state" : "translated",
-          "value" : "删除此条目？"
-        }
-      },
-      "zh-Hant" : {
-        "stringUnit" : {
-          "state" : "translated",
-          "value" : "刪除此項目？"
-        }
-      }
-    }
-  },
-  "Delete Important Day" : {
-    "extractionState" : "manual",
-    "localizations" : {
-      "de" : {
-        "stringUnit" : {
-          "state" : "translated",
-          "value" : "Wichtigen Tag löschen"
-        }
-      },
-      "nb" : {
-        "stringUnit" : {
-          "state" : "translated",
-          "value" : "Slett viktig dag"
-        }
-      },
-      "zh-Hans" : {
-        "stringUnit" : {
-          "state" : "translated",
-          "value" : "删除条目"
-        }
-      },
-      "zh-Hant" : {
-        "stringUnit" : {
-          "state" : "translated",
-          "value" : "刪除項目"
-        }
-      }
-    }
-  },
     "%@ before" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -349,6 +262,35 @@
         }
       }
     },
+    "All" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部"
+          }
+        }
+      }
+    },
     "All Categories" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -407,35 +349,6 @@
         }
       }
     },
-    "All future occurrences in this rolling window are managed automatically." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle zukünftigen Termine in diesem gleitenden Zeitraum werden automatisch verwaltet."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle fremtidige forekomster i denne rullerende perioden administreres automatisk."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "滚动范围内的所有未来日期都会自动管理。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "滾動範圍內的所有未來日期都會自動管理。"
-          }
-        }
-      }
-    },
     "All Important Days" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -461,6 +374,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "所有重要日"
+          }
+        }
+      }
+    },
+    "All future occurrences in this rolling window are managed automatically." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle zukünftigen Termine in diesem gleitenden Zeitraum werden automatisch verwaltet."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle fremtidige forekomster i denne rullerende perioden administreres automatisk."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滚动范围内的所有未来日期都会自动管理。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滾動範圍內的所有未來日期都會自動管理。"
           }
         }
       }
@@ -640,6 +582,36 @@
         }
       }
     },
+    "Calendar Sync" : {
+      "comment" : "Navigation title for automatic synchronization with the system calendar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalendersynchronisierung"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalendersynkronisering"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日历同步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行事曆同步"
+          }
+        }
+      }
+    },
     "Calendar access is not available" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -756,36 +728,6 @@
         }
       }
     },
-    "Calendar Sync" : {
-      "comment" : "Navigation title for automatic synchronization with the system calendar.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalendersynchronisierung"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalendersynkronisering"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日历同步"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "行事曆同步"
-          }
-        }
-      }
-    },
     "Cancel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -873,35 +815,6 @@
         }
       }
     },
-    "Category (single selection)" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kategorie (Einzelauswahl)"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kategori (enkeltvalg)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "分类（单选）"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "分類（單選）"
-          }
-        }
-      }
-    },
     "Category & Tags" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -927,6 +840,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分類與標籤"
+          }
+        }
+      }
+    },
+    "Category (single selection)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategorie (Einzelauswahl)"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kategori (enkeltvalg)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分类（单选）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分類（單選）"
           }
         }
       }
@@ -1164,6 +1106,35 @@
         }
       }
     },
+    "Cycle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zyklus"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syklus"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周期"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週期"
+          }
+        }
+      }
+    },
     "Date" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1251,6 +1222,35 @@
         }
       }
     },
+    "Day %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag %lld"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dag %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 天"
+          }
+        }
+      }
+    },
     "Days" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1305,6 +1305,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除"
+          }
+        }
+      }
+    },
+    "Delete Important Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wichtigen Tag löschen"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slett viktig dag"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除条目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除項目"
+          }
+        }
+      }
+    },
+    "Delete Important Day?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wichtigen Tag löschen?"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slette viktig dag?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除此条目？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除此項目？"
           }
         }
       }
@@ -1599,6 +1657,35 @@
         }
       }
     },
+    "Exit Focus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus beenden"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avslutt fokus"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出专注"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束專注"
+          }
+        }
+      }
+    },
     "Export Next Date to Calendar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1715,6 +1802,35 @@
         }
       }
     },
+    "Focus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fokus"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专注"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專注"
+          }
+        }
+      }
+    },
     "Gregorian" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1740,35 +1856,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "國曆"
-          }
-        }
-      }
-    },
-    "has an important day" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "enthält einen wichtigen Tag"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "har en viktig dag"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有重要日"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有重要日"
           }
         }
       }
@@ -1976,7 +2063,6 @@
         }
       }
     },
-
     "Last Synced" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2006,35 +2092,6 @@
         }
       }
     },
-    "Leap lunar month %lld, day %lld" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schaltmondmonat %lld, Tag %lld"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skuddmåned %lld, dag %lld i månekalenderen"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "农历闰%lld月%lld日"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "農曆閏%lld月%lld日"
-          }
-        }
-      }
-    },
     "Leap Month" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2060,6 +2117,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "閏月"
+          }
+        }
+      }
+    },
+    "Leap lunar month %lld, day %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaltmondmonat %lld, Tag %lld"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skuddmåned %lld, dag %lld i månekalenderen"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "农历闰%lld月%lld日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "農曆閏%lld月%lld日"
           }
         }
       }
@@ -2412,7 +2498,6 @@
         }
       }
     },
-
     "New Category" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2554,6 +2639,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下一次發生"
+          }
+        }
+      }
+    },
+    "Next Upcoming" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächstes Ereignis"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste kommende"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下月预告"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下月預告"
           }
         }
       }
@@ -2965,6 +3079,35 @@
         }
       }
     },
+    "Preview" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forhåndsvisning"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預覽"
+          }
+        }
+      }
+    },
     "Previous Month" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3024,7 +3167,6 @@
         }
       }
     },
-
     "Reminders" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3694,7 +3836,6 @@
         }
       }
     },
-
     "The repeat interval must be greater than zero" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3778,6 +3919,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這個重要日會自動在 Taisetsu 行事曆中管理。"
+          }
+        }
+      }
+    },
+    "This important day will be permanently deleted. This cannot be undone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser wichtige Tag wird dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denne viktige dagen blir slettet permanent. Dette kan ikke angres."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此条目将被永久删除，此操作无法撤销。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此項目將被永久刪除，此操作無法復原。"
+          }
+        }
+      }
+    },
+    "Time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uhrzeit"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidspunkt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間"
+          }
+        }
+      }
+    },
+    "Time Breakdown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeitaufschlüsselung"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidsinndeling"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间刻度"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間刻度"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dag"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
           }
         }
       }
@@ -3952,6 +4209,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "即將到來"
+          }
+        }
+      }
+    },
+    "Upcoming Dates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommende Termine"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommende datoer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未来日期"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未來日期"
           }
         }
       }
@@ -4213,6 +4499,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "資料會保留在你的裝置與私人 iCloud 資料庫中。"
+          }
+        }
+      }
+    },
+    "has an important day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "enthält einen wichtigen Tag"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "har en viktig dag"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有重要日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有重要日"
           }
         }
       }

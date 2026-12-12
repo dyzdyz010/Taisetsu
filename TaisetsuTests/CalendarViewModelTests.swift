@@ -67,6 +67,21 @@ struct CalendarViewModelTests {
         #expect(viewModel.snapshot?.month == september)
     }
 
+    @Test func jumpToTodayResetsDisplayedMonthToStartOfCurrentDay() throws {
+        let repository = AnniversaryRepository(
+            context: ModelContext(try ModelContainerFactory.makeInMemory())
+        )
+        let calendar = Self.calendar
+        let august = Self.date(year: 2026, month: 8, calendar: calendar)
+        let november = calendar.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 15))!
+        let viewModel = CalendarViewModel(repository: repository, displayedMonth: august)
+
+        viewModel.jumpToToday(calendar: calendar, now: november)
+
+        #expect(calendar.isDate(viewModel.displayedMonth, inSameDayAs: november))
+        #expect(viewModel.displayedMonth == calendar.startOfDay(for: november))
+    }
+
     private static var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!

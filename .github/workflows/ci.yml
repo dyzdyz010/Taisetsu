@@ -13,13 +13,10 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-
 jobs:
   build-and-test:
     name: Format, build, unit tests, coverage
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - name: Check out repository
@@ -99,7 +96,7 @@ jobs:
 
   ui-smoke-test:
     name: UI smoke test
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 25
     steps:
       - name: Check out repository

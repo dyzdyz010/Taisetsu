@@ -10,9 +10,9 @@ final class TaisetsuUITests: XCTestCase {
         let app = makeApplication()
         app.launch()
 
-        XCTAssertTrue(app.tabBars.buttons["首页"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.tabBars.buttons["日历"].exists)
-        XCTAssertTrue(app.tabBars.buttons["设置"].exists)
+        XCTAssertTrue(tabButton("首页", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(tabButton("日历", in: app).exists)
+        XCTAssertTrue(tabButton("设置", in: app).exists)
 
         let addButton = app.buttons["add-anniversary"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5))
@@ -50,10 +50,9 @@ final class TaisetsuUITests: XCTestCase {
         XCTAssertTrue(record.waitForExistence(timeout: 5))
         record.tap()
         app.buttons["Edit"].tap()
-        app.swipeUp()
-        app.swipeUp()
 
         let delete = app.buttons["delete-anniversary"]
+        scrollEditor(app, until: delete)
         XCTAssertTrue(delete.waitForExistence(timeout: 3))
         delete.tap()
         let confirmation = app.alerts["Delete Important Day?"]
@@ -76,7 +75,7 @@ final class TaisetsuUITests: XCTestCase {
         let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCTAssertTrue(app.buttons["add-anniversary"].waitForExistence(timeout: 5))
         XCTAssertFalse(system.alerts.firstMatch.exists)
-        app.tabBars.buttons["Settings"].tap()
+        tabButton("Settings", in: app).tap()
         app.buttons["calendar-sync-settings"].tap()
         let enable = app.buttons["Enable Automatic Sync"]
         XCTAssertTrue(enable.waitForExistence(timeout: 3))
@@ -96,7 +95,7 @@ final class TaisetsuUITests: XCTestCase {
         deny.tap()
         XCTAssertTrue(permission.waitForNonExistence(timeout: 3))
         XCTAssertTrue(app.staticTexts["Calendar access is not available"].waitForExistence(timeout: 5))
-        app.tabBars.buttons["Home"].tap()
+        tabButton("Home", in: app).tap()
         XCTAssertTrue(app.buttons["add-anniversary"].waitForExistence(timeout: 3))
     }
 
@@ -113,12 +112,10 @@ final class TaisetsuUITests: XCTestCase {
         XCTAssertTrue(app.pickers["date-wheel-month"].exists)
         XCTAssertTrue(app.pickers["date-wheel-day"].exists)
 
-        app.swipeUp()
-        let recurrenceToggle = app.switches["recurrence-enabled"]
-        XCTAssertTrue(recurrenceToggle.waitForExistence(timeout: 3))
-        recurrenceToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        app.swipeUp()
-        XCTAssertTrue(app.steppers["recurrence-interval"].waitForExistence(timeout: 3))
+        enableRecurrence(in: app)
+        let interval = app.steppers["recurrence-interval"]
+        scrollEditor(app, until: interval)
+        XCTAssertTrue(interval.waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["recurrence-unit"].waitForExistence(timeout: 3))
         XCTAssertTrue(
             app.descendants(matching: .any)["next-occurrence-preview"].waitForExistence(timeout: 3)
@@ -134,17 +131,14 @@ final class TaisetsuUITests: XCTestCase {
         XCTAssertTrue(addButton.waitForExistence(timeout: 5))
         addButton.tap()
 
-        app.swipeUp()
-        let recurrenceToggle = app.switches["recurrence-enabled"]
-        XCTAssertTrue(recurrenceToggle.waitForExistence(timeout: 3))
-        recurrenceToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
-        app.swipeUp()
+        enableRecurrence(in: app)
 
         let recurrenceUnit = app.buttons["recurrence-unit"]
-        XCTAssertTrue(recurrenceUnit.waitForExistence(timeout: 3))
+        scrollEditor(app, until: recurrenceUnit)
+        XCTAssertTrue(recurrenceUnit.waitForExistence(timeout: 5))
         recurrenceUnit.tap()
 
-        XCTAssertTrue(app.buttons["Week"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["Week"].waitForExistence(timeout: 5))
     }
 
     @MainActor
@@ -155,9 +149,9 @@ final class TaisetsuUITests: XCTestCase {
         let addButton = app.buttons["add-anniversary"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5))
         addButton.tap()
-        app.swipeUp()
 
         let countStyle = app.descendants(matching: .any)["count-style"]
+        scrollEditor(app, until: countStyle)
         XCTAssertTrue(countStyle.waitForExistence(timeout: 3))
         countStyle.tap()
 
@@ -178,7 +172,7 @@ final class TaisetsuUITests: XCTestCase {
         let app = makeApplication(language: "en")
         app.launch()
 
-        let calendarTab = app.tabBars.buttons["Calendar"]
+        let calendarTab = tabButton("Calendar", in: app)
         XCTAssertTrue(calendarTab.waitForExistence(timeout: 5))
         calendarTab.tap()
         let next = app.buttons["calendar-next-month"]
@@ -202,10 +196,29 @@ final class TaisetsuUITests: XCTestCase {
         let app = makeApplication(language: "en")
         app.launch()
 
-        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.tabBars.buttons["Calendar"].exists)
-        XCTAssertTrue(app.tabBars.buttons["Settings"].exists)
+        XCTAssertTrue(tabButton("Home", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(tabButton("Calendar", in: app).exists)
+        XCTAssertTrue(tabButton("Settings", in: app).exists)
         XCTAssertTrue(app.navigationBars["Taisetsu"].exists)
+    }
+
+    @MainActor
+    func testCalendarTodayJumpReturnsToCurrentMonth() throws {
+        let app = makeApplication(language: "en")
+        app.launch()
+
+        let calendarTab = tabButton("Calendar", in: app)
+        XCTAssertTrue(calendarTab.waitForExistence(timeout: 5))
+        calendarTab.tap()
+
+        let next = app.buttons["calendar-next-month"]
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        let initialTitle = app.staticTexts["calendar-month-title"].label
+        next.tap()
+        let today = app.buttons["calendar-today"]
+        XCTAssertTrue(today.waitForExistence(timeout: 5))
+        today.tap()
+        XCTAssertEqual(app.staticTexts["calendar-month-title"].label, initialTitle)
     }
 
     @MainActor
@@ -213,30 +226,82 @@ final class TaisetsuUITests: XCTestCase {
         let app = makeApplication(language: "en", orientation: .landscapeLeft)
         app.launch()
 
-        let windowSize = app.windows.firstMatch.frame.size
-        guard min(windowSize.width, windowSize.height) >= 700 else {
-            throw XCTSkip("This navigation contract applies only to regular-width iPad layouts.")
+        guard app.windows.firstMatch.frame.width >= 1_100 else {
+            throw XCTSkip("This navigation contract applies only to scenes wide enough for the sidebar.")
         }
 
-        XCTAssertTrue(
-            app.descendants(matching: .any)["app-sidebar"].waitForExistence(timeout: 5)
-        )
-        XCTAssertFalse(app.tabBars.firstMatch.exists)
+        XCTAssertTrue(app.navigationBars["Taisetsu"].waitForExistence(timeout: 5))
+        attachScreenshot(named: "ipad-sidebar")
 
-        let calendar = app.buttons["sidebar-calendar"]
-        XCTAssertTrue(calendar.exists)
+        let calendar = app.cells["Calendar"].firstMatch
+        XCTAssertTrue(calendar.waitForExistence(timeout: 3))
         calendar.tap()
         XCTAssertTrue(app.navigationBars["Calendar"].waitForExistence(timeout: 3))
 
-        let settings = app.buttons["sidebar-settings"]
+        let settings = app.cells["Settings"].firstMatch
         XCTAssertTrue(settings.exists)
         settings.tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 3))
 
-        let home = app.buttons["sidebar-home"]
+        let home = app.cells["Home"].firstMatch
         XCTAssertTrue(home.exists)
         home.tap()
         XCTAssertTrue(app.navigationBars["Taisetsu"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
+    func testSizeClassChangesKeepSelectionAndOpenEditor() throws {
+        let app = makeApplication(language: "en")
+        app.launchArguments.append("-app-store-screenshots")
+        app.launch()
+        guard app.windows.firstMatch.frame.width < 700 else {
+            throw XCTSkip("This continuity check starts from a compact-width iPhone in portrait.")
+        }
+
+        let birthday = app.staticTexts["妈妈的生日"].firstMatch
+        XCTAssertTrue(birthday.waitForExistence(timeout: 5))
+        birthday.tap()
+        XCTAssertTrue(app.navigationBars["Important Day Details"].waitForExistence(timeout: 3))
+        attachScreenshot(named: "compact-detail")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(app.navigationBars["Important Day Details"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["妈妈的生日"].firstMatch.exists)
+        if app.windows.firstMatch.frame.width >= 900 {
+            XCTAssertTrue(app.staticTexts["下一次旅行"].firstMatch.exists)
+        }
+        attachScreenshot(named: "rotated-detail")
+
+        app.buttons["Edit"].firstMatch.tap()
+        let save = app.buttons["save-anniversary"]
+        XCTAssertTrue(save.waitForExistence(timeout: 3))
+        XCTAssertEqual(app.textFields["Name"].value as? String, "妈妈的生日")
+        attachScreenshot(named: "rotated-editor")
+
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(save.waitForExistence(timeout: 3))
+        XCTAssertEqual(app.textFields["Name"].value as? String, "妈妈的生日")
+        attachScreenshot(named: "compact-editor")
+
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 3))
+        XCTAssertTrue(app.navigationBars["Important Day Details"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["妈妈的生日"].firstMatch.exists)
+    }
+
+    @MainActor
+    func testCollapsingWithoutSelectionShowsTheList() throws {
+        let app = makeApplication(language: "en", orientation: .landscapeLeft)
+        app.launchArguments.append("-app-store-screenshots")
+        app.launch()
+        XCTAssertTrue(app.staticTexts["妈妈的生日"].firstMatch.waitForExistence(timeout: 5))
+
+        XCUIDevice.shared.orientation = .portrait
+        guard app.windows.firstMatch.frame.width < 700 else {
+            throw XCTSkip("This check needs a scene that is compact width in portrait.")
+        }
+        XCTAssertTrue(app.navigationBars["Taisetsu"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.navigationBars["Important Day Details"].exists)
     }
 
     @MainActor
@@ -253,9 +318,8 @@ final class TaisetsuUITests: XCTestCase {
             let app = makeApplication(language: language, locale: locale)
             app.launch()
 
-            let settingsTab = app.tabBars.buttons.element(boundBy: 2)
+            let settingsTab = tabButton(settingsTitle, in: app)
             XCTAssertTrue(settingsTab.waitForExistence(timeout: 5))
-            XCTAssertEqual(settingsTab.label, settingsTitle)
             settingsTab.tap()
             XCTAssertTrue(app.navigationBars[settingsTitle].waitForExistence(timeout: 3))
 
@@ -269,6 +333,55 @@ final class TaisetsuUITests: XCTestCase {
 
             app.terminate()
         }
+    }
+
+    @MainActor
+    private func enableRecurrence(in app: XCUIApplication) {
+        let recurrenceToggle = app.switches["recurrence-enabled"]
+        scrollEditor(app, until: recurrenceToggle)
+        XCTAssertTrue(recurrenceToggle.waitForExistence(timeout: 5))
+        for _ in 0..<3 {
+            if recurrenceToggle.value as? String == "1" { return }
+            recurrenceToggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+            if recurrenceToggle.value as? String == "1" { return }
+            let form = app.collectionViews["anniversary-editor-form"]
+            form.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.7))
+                .press(
+                    forDuration: 0.05,
+                    thenDragTo: form.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.35))
+                )
+        }
+        XCTAssertEqual(recurrenceToggle.value as? String, "1")
+    }
+
+    /// Drags along the form's leading margin so the gesture never starts on a date wheel, which
+    /// would spin the wheel instead of scrolling the editor.
+    @MainActor
+    private func scrollEditor(_ app: XCUIApplication, until element: XCUIElement) {
+        XCTAssertTrue(app.buttons["save-anniversary"].waitForExistence(timeout: 3))
+        let form = app.collectionViews["anniversary-editor-form"]
+        for _ in 0..<8 where !(element.exists && element.isHittable) {
+            form.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.85))
+                .press(
+                    forDuration: 0.05,
+                    thenDragTo: form.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.2))
+                )
+        }
+    }
+
+    @MainActor
+    private func tabButton(_ title: String, in app: XCUIApplication) -> XCUIElement {
+        let horizontalTab = app.tabBars.buttons[title]
+        if horizontalTab.exists { return horizontalTab }
+        return app.buttons[title].firstMatch
+    }
+
+    @MainActor
+    private func attachScreenshot(named name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     @MainActor

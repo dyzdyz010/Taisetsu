@@ -99,10 +99,13 @@ struct DateRuleSection: View {
             }
             Toggle("All Day", isOn: $draft.isAllDay)
             if !draft.isAllDay {
-                HStack {
-                    Stepper("Hour: \(draft.date.hour)", value: $draft.date.hour, in: 0...23)
-                    Stepper("Minute: \(draft.date.minute)", value: $draft.date.minute, in: 0...59, step: 5)
-                }
+                DatePicker(
+                    "Time",
+                    selection: timeOfDayBinding,
+                    displayedComponents: [.hourAndMinute]
+                )
+                .datePickerStyle(.compact)
+                .accessibilityIdentifier("date-time-picker")
             }
         }
         .onAppear(perform: normalizeDate)
@@ -174,6 +177,24 @@ struct DateRuleSection: View {
             set: {
                 draft.date.isLeapMonth = $0
                 normalizeDate()
+            }
+        )
+    }
+
+    private var timeOfDayBinding: Binding<Date> {
+        Binding(
+            get: {
+                Calendar.current.date(
+                    bySettingHour: draft.date.hour,
+                    minute: draft.date.minute,
+                    second: 0,
+                    of: .now
+                ) ?? .now
+            },
+            set: { newDate in
+                let components = Calendar.current.dateComponents([.hour, .minute], from: newDate)
+                draft.date.hour = components.hour ?? 9
+                draft.date.minute = components.minute ?? 0
             }
         )
     }

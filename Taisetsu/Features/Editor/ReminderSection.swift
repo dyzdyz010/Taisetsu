@@ -43,12 +43,13 @@ struct ReminderSection: View {
                 }
                 .navigationTitle("On Event Day")
                 .navigationBarTitleDisplayMode(.inline)
+                .taisetsuCompactSheetToolbar()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { isShowingSameDayTime = false }
+                        Button("Cancel", systemImage: "xmark") { isShowingSameDayTime = false }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") {
+                        Button("Done", systemImage: "checkmark") {
                             viewModel.addReminder(
                                 offsetMinutes: 0,
                                 timeOfDayMinutes: timeMinutes(from: sameDayTime)
@@ -59,7 +60,8 @@ struct ReminderSection: View {
                     }
                 }
             }
-            .presentationDetents([.height(220)])
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
         }
     }
 
