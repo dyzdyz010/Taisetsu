@@ -22,7 +22,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
   APPLE_TEAM_ID: 2FBFFBNMS3
   APP_BUNDLE_ID: com.dyz.Taisetsu
   SCHEME: Taisetsu
@@ -30,7 +29,7 @@ env:
 jobs:
   archive-and-upload:
     name: Verify, archive, and upload
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - name: Check out repository
@@ -117,7 +116,7 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/Taisetsu.xcarchive" \
-            MARKETING_VERSION=1.0.0 \
+            MARKETING_VERSION=1.1.0 \
             CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CODE_SIGN_STYLE=Automatic \

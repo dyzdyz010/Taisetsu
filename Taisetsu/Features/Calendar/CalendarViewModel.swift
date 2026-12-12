@@ -90,11 +90,12 @@ final class CalendarViewModel {
         let calculator = OccurrenceCalculator()
         var best: AnniversaryPresentation?
         for record in records {
-            guard let occurrence = try? calculator.calculate(
-                for: record,
-                relativeTo: searchStart,
-                timeZone: timeZone
-            ),
+            guard
+                let occurrence = try? calculator.calculate(
+                    for: record,
+                    relativeTo: searchStart,
+                    timeZone: timeZone
+                ),
                 let next = occurrence.next
             else { continue }
             let candidate = AnniversaryPresentation(record: record, occurrence: occurrence)

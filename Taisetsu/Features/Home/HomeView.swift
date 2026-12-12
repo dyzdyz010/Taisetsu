@@ -232,7 +232,8 @@ struct HomeView: View {
             .padding(.vertical, 6)
             .foregroundStyle(isSelected ? Color.white : Color.primary)
             .background(
-                isSelected ? (symbol == nil ? Color.accentColor : accent) : Color(uiColor: .secondarySystemFill),
+                isSelected
+                    ? (symbol == nil ? Color.accentColor : accent) : Color(uiColor: .secondarySystemFill),
                 in: Capsule()
             )
         }

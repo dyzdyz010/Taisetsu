@@ -311,7 +311,8 @@ struct CalendarView: View {
             ForEach(Array(snapshot.cells.enumerated()), id: \.offset) { _, cell in
                 if let date = cell {
                     let dayEvents = events(on: date, in: snapshot)
-                    let isSelected = selectedDate.map { localizedCalendar.isDate($0, inSameDayAs: date) } ?? false
+                    let isSelected =
+                        selectedDate.map { localizedCalendar.isDate($0, inSameDayAs: date) } ?? false
                     if expandedCells {
                         expandedDayCell(date, events: dayEvents, isSelected: isSelected)
                     } else {
@@ -422,11 +423,13 @@ struct CalendarView: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 2) {
                     Text(date, format: .dateTime.day())
-                        .font(.subheadline.monospacedDigit().weight(isToday || isSelected ? .bold : .semibold))
+                        .font(
+                            .subheadline.monospacedDigit().weight(isToday || isSelected ? .bold : .semibold)
+                        )
                         .foregroundStyle(isSelected ? .white : (isToday ? Color.accentColor : .primary))
                     Spacer(minLength: 0)
                     if events.count > 1 {
-                        Text("+\(events.count - 1)")
+                        Text(verbatim: "+\(events.count - 1)")
                             .font(.system(size: 9, weight: .bold).monospacedDigit())
                             .foregroundStyle(isSelected ? .white.opacity(0.9) : .secondary)
                     }

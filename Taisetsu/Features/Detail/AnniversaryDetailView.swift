@@ -51,7 +51,9 @@ struct AnniversaryDetailView: View {
         .navigationTitle("Important Day Details")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if horizontalSizeClass == .regular && showsFocusToggle && !foldPosture.isTabletop && !foldPosture.isBook {
+            if horizontalSizeClass == .regular && showsFocusToggle && !foldPosture.isTabletop
+                && !foldPosture.isBook
+            {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(
                         isFocusCanvas ? "Exit Focus" : "Focus",
@@ -186,13 +188,14 @@ struct AnniversaryDetailView: View {
             Spacer(minLength: 8)
 
             if !presentation.record.notes.isEmpty {
-                Text("“\(presentation.record.notes)”")
+                Text(verbatim: "“\(presentation.record.notes)”")
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.88))
                     .lineLimit(3)
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(
+                        .white.opacity(0.14), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
         .foregroundStyle(.white)
@@ -907,13 +910,14 @@ struct AnniversaryDetailView: View {
             let start = Calendar.current.date(byAdding: .day, value: 1, to: next),
             let end = Calendar.current.date(byAdding: .year, value: 10, to: start)
         else { return [] }
-        return (try? OccurrenceCalculator().occurrences(
-            for: presentation.record,
-            from: start,
-            through: end,
-            maxCount: 3,
-            timeZone: .current
-        )) ?? []
+        return
+            (try? OccurrenceCalculator().occurrences(
+                for: presentation.record,
+                from: start,
+                through: end,
+                maxCount: 3,
+                timeZone: .current
+            )) ?? []
     }
 
     /// Subtle paper-sheen shift driven by the physical hinge angle while respecting Reduce Motion.
@@ -948,12 +952,13 @@ struct AnniversaryDetailView: View {
         guard let minutes = reminder.timeOfDayMinutes else {
             return AnniversaryFormatters.reminderOffset(reminder.offsetMinutes, locale: locale)
         }
-        let date = Calendar.current.date(
-            bySettingHour: minutes / 60,
-            minute: minutes % 60,
-            second: 0,
-            of: .now
-        ) ?? .now
+        let date =
+            Calendar.current.date(
+                bySettingHour: minutes / 60,
+                minute: minutes % 60,
+                second: 0,
+                of: .now
+            ) ?? .now
         let formattedTime = date.formatted(.dateTime.hour().minute().locale(locale))
         return "\(AppLocalization.string("On Event Day", locale: locale)) · \(formattedTime)"
     }

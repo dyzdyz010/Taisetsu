@@ -31,7 +31,8 @@ struct AnniversaryEditorView: View {
         NavigationStack {
             GeometryReader { proxy in
                 let isRegular = horizontalSizeClass == .regular
-                let showsSideStudio = isRegular && proxy.size.width >= TaisetsuAdaptiveLayout.sideBySideMinimumWidth
+                let showsSideStudio =
+                    isRegular && proxy.size.width >= TaisetsuAdaptiveLayout.sideBySideMinimumWidth
                 let showsTopStrip = isRegular && !showsSideStudio && proxy.size.height >= 640
 
                 // Keep editorForm at a constant structural slot (VStack.1 -> HStack.1) across
@@ -290,9 +291,14 @@ struct AnniversaryEditorView: View {
                     .lineLimit(1)
                 Spacer()
                 if let indicator = widgetDayCountText(from: occurrence) {
-                    Label(indicator, systemImage: viewModel.draft.displayMode == .countUp ? "arrow.up.forward" : "hourglass.bottomhalf.filled")
-                        .font(.caption.monospacedDigit().weight(.semibold))
-                        .foregroundStyle(viewModel.draft.displayMode == .countUp ? Color.orange : Color.accentColor)
+                    Label(
+                        indicator,
+                        systemImage: viewModel.draft.displayMode == .countUp
+                            ? "arrow.up.forward" : "hourglass.bottomhalf.filled"
+                    )
+                    .font(.caption.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(
+                        viewModel.draft.displayMode == .countUp ? Color.orange : Color.accentColor)
                 }
             }
             .padding(12)
@@ -443,13 +449,14 @@ struct AnniversaryEditorView: View {
         guard viewModel.draft.recurrenceUnit != nil,
             let end = Calendar.current.date(byAdding: .year, value: 10, to: .now)
         else { return [] }
-        return (try? OccurrenceCalculator().occurrences(
-            for: draftRecord,
-            from: .now,
-            through: end,
-            maxCount: 2,
-            timeZone: .current
-        ).map(\.date)) ?? []
+        return
+            (try? OccurrenceCalculator().occurrences(
+                for: draftRecord,
+                from: .now,
+                through: end,
+                maxCount: 2,
+                timeZone: .current
+            ).map(\.date)) ?? []
     }
 
     private func widgetDayCountText(from occurrence: Occurrence?) -> String? {
@@ -463,7 +470,8 @@ struct AnniversaryEditorView: View {
             return "\(days)"
         }
         guard let next = occurrence.next else { return nil }
-        let days = max(0, calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: next)).day ?? 0)
+        let days = max(
+            0, calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: next)).day ?? 0)
         return "\(days)"
     }
 
