@@ -93,4 +93,4 @@ Taisetsu 没有自建服务器或账户系统。重要日保存在设备与用�
 
 ## 许可证
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE)
