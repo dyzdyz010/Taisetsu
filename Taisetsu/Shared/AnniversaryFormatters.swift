@@ -151,3 +151,134 @@ enum AnniversaryFormatters {
         }
     }
 }
+
+struct AnniversaryMilestone: Equatable, Sendable {
+    let dayNumber: Int
+    let date: Date
+    let remainingDays: Int
+    let progress: Double
+}
+
+struct AnniversaryTimeBreakdown: Equatable, Sendable {
+    let years: Int
+    let months: Int
+    let days: Int
+}
+
+enum AnniversaryInsights {
+    private static let milestoneLadder = [
+        100, 200, 300, 365, 500, 1_000, 1_500, 2_000, 3_000, 5_000, 10_000,
+    ]
+    private static let chineseMonths = [
+        "正月", "二月", "三月", "四月", "五月", "六月",
+        "七月", "八月", "九月", "十月", "冬月", "腊月",
+    ]
+    private static let chineseDays = [
+        "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+        "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+        "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十",
+    ]
+
+    /// Returns progress (0...1) through the current recurrence cycle when both surrounding
+    /// occurrences exist.
+    static func cycleProgress(
+        for occurrence: Occurrence,
+        now: Date = .now,
+        calendar: Calendar = .current
+    ) -> Double? {
+        guard let previous = occurrence.previous,
+            let next = occurrence.next
+        else { return nil }
+        let start = calendar.startOfDay(for: previous)
+        let end = calendar.startOfDay(for: next)
+        let today = calendar.startOfDay(for: now)
+        let total = calendar.dateComponents([.day], from: start, to: end).day ?? 0
+        guard total > 0 else { return nil }
+        let elapsed = calendar.dateComponents([.day], from: start, to: today).day ?? 0
+        return min(max(Double(elapsed) / Double(total), 0), 1)
+    }
+
+    static func breakdown(
+        for occurrence: Occurrence,
+        mode: DisplayMode,
+        now: Date = .now,
+        calendar: Calendar = .current
+    ) -> AnniversaryTimeBreakdown {
+        let today = calendar.startOfDay(for: now)
+        let start: Date
+        let end: Date
+        switch mode {
+        case .countUp:
+            start = calendar.startOfDay(for: occurrence.original)
+            end = today
+        case .countdown, .both:
+            if let next = occurrence.next {
+                start = today
+                end = calendar.startOfDay(for: next)
+            } else {
+                start = calendar.startOfDay(for: occurrence.original)
+                end = today
+            }
+        }
+        guard end >= start else {
+            return AnniversaryTimeBreakdown(years: 0, months: 0, days: 0)
+        }
+        let comps = calendar.dateComponents([.year, .month, .day], from: start, to: end)
+        return AnniversaryTimeBreakdown(
+            years: max(0, comps.year ?? 0),
+            months: max(0, comps.month ?? 0),
+            days: max(0, comps.day ?? 0)
+        )
+    }
+
+    /// Computes the next round-number day milestone (100th, 500th, 1,000th day, etc.) for dates
+    /// whose original anchor has already occurred.
+    static func nextMilestone(
+        for occurrence: Occurrence,
+        now: Date = .now,
+        calendar: Calendar = .current
+    ) -> AnniversaryMilestone? {
+        let origin = calendar.startOfDay(for: occurrence.original)
+        let today = calendar.startOfDay(for: now)
+        let elapsed = calendar.dateComponents([.day], from: origin, to: today).day ?? -1
+        guard elapsed >= 0 else { return nil }
+
+        let target: Int
+        if let step = milestoneLadder.first(where: { $0 > elapsed }) {
+            target = step
+        } else {
+            target = ((elapsed / 5_000) + 1) * 5_000
+        }
+        guard let date = calendar.date(byAdding: .day, value: target, to: origin) else {
+            return nil
+        }
+        return AnniversaryMilestone(
+            dayNumber: target,
+            date: date,
+            remainingDays: target - elapsed,
+            progress: min(max(Double(elapsed) / Double(target), 0), 1)
+        )
+    }
+
+    /// Short Chinese lunar cell label (e.g. "十月" on day 1, "廿七" otherwise) when viewing in a
+    /// Chinese locale.
+    static func shortChineseLunarDay(
+        for date: Date,
+        locale: Locale,
+        timeZone: TimeZone = .current
+    ) -> String? {
+        guard locale.language.languageCode?.identifier == "zh" else { return nil }
+        var lunar = Calendar(identifier: .chinese)
+        lunar.timeZone = timeZone
+        let comps = lunar.dateComponents([.month, .day, .isLeapMonth], from: date)
+        guard let month = comps.month, let day = comps.day else { return nil }
+        if day == 1, (1...12).contains(month) {
+            let prefix = comps.isLeapMonth == true ? "闰" : ""
+            return prefix + chineseMonths[month - 1]
+        }
+        if (1...30).contains(day) {
+            return chineseDays[day - 1]
+        }
+        return nil
+    }
+}

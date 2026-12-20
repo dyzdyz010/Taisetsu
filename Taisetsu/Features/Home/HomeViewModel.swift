@@ -37,6 +37,19 @@ final class HomeViewModel {
 
     var hero: AnniversaryPresentation? { sections.all.first }
 
+    var hasActiveFilter: Bool { categoryID != nil || !requiredTagIDs.isEmpty }
+
+    /// The day a list–detail layout shows. A selection stays shown even when search or filters hide
+    /// its row, so an open detail never turns into a different record; without one, the hero.
+    func detailPresentation(selectedID: UUID?) -> AnniversaryPresentation? {
+        guard let selectedID else { return hero }
+        return allSections.all.first { $0.id == selectedID }
+    }
+
+    func containsRecord(id: UUID) -> Bool {
+        allSections.all.contains { $0.id == id }
+    }
+
     init(
         repository: AnniversaryRepository,
         now: @escaping () -> Date = { .now },

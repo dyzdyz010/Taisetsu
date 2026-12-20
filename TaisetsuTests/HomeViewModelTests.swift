@@ -83,6 +83,42 @@ struct HomeViewModelTests {
         #expect(projectionCount == 1)
     }
 
+    @Test func detailKeepsSelectionHiddenByFiltersAndFallsBackToHeroOnlyWithoutOne() throws {
+        let repository = try makeRepository()
+        for (title, day) in [("生日", 4), ("旅行", 5)] {
+            var draft = AnniversaryDraft()
+            draft.title = title
+            draft.date = AnniversaryDate(year: 2026, month: 8, day: day)
+            _ = try repository.save(draft: draft)
+        }
+        let viewModel = HomeViewModel(repository: repository, now: { Self.referenceDate })
+        viewModel.load()
+        let travelID = try #require(viewModel.sections.all.first { $0.record.title == "旅行" }?.id)
+
+        #expect(viewModel.detailPresentation(selectedID: nil)?.record.title == "生日")
+        #expect(viewModel.detailPresentation(selectedID: travelID)?.record.title == "旅行")
+        #expect(viewModel.detailPresentation(selectedID: UUID()) == nil)
+
+        viewModel.query = "生日"
+        #expect(viewModel.detailPresentation(selectedID: travelID)?.record.title == "旅行")
+        #expect(viewModel.containsRecord(id: travelID))
+
+        try viewModel.delete(id: travelID)
+        #expect(!viewModel.containsRecord(id: travelID))
+    }
+
+    @Test func activeFilterReflectsCategoryAndTags() throws {
+        let viewModel = HomeViewModel(repository: try makeRepository(), now: { Self.referenceDate })
+        #expect(!viewModel.hasActiveFilter)
+
+        viewModel.categoryID = UUID()
+        #expect(viewModel.hasActiveFilter)
+
+        viewModel.categoryID = nil
+        viewModel.requiredTagIDs = [UUID()]
+        #expect(viewModel.hasActiveFilter)
+    }
+
     private func makeRepository() throws -> AnniversaryRepository {
         AnniversaryRepository(context: ModelContext(try ModelContainerFactory.makeInMemory()))
     }

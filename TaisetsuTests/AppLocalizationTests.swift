@@ -84,6 +84,39 @@ struct AppLocalizationTests {
         }
     }
 
+    @Test func duoAdaptationCopyResolvesInEverySupportedLocale() {
+        let cases = [
+            ("en_US", "Today", "Upcoming Dates", "Preview"),
+            ("zh_Hans_CN", "今天", "未来日期", "预览"),
+            ("zh_Hant_TW", "今天", "未來日期", "預覽"),
+            ("nb_NO", "I dag", "Kommende datoer", "Forhåndsvisning"),
+            ("de_DE", "Heute", "Kommende Termine", "Vorschau"),
+        ]
+
+        for (identifier, today, upcoming, preview) in cases {
+            let locale = Locale(identifier: identifier)
+            #expect(AppLocalization.string("Today", locale: locale) == today)
+            #expect(AppLocalization.string("Upcoming Dates", locale: locale) == upcoming)
+            #expect(AppLocalization.string("Preview", locale: locale) == preview)
+        }
+
+        let editorialCases = [
+            ("en_US", "Focus", "Cycle", "Time Breakdown", "Next Upcoming"),
+            ("zh_Hans_CN", "专注", "周期", "时间刻度", "下月预告"),
+            ("zh_Hant_TW", "專注", "週期", "時間刻度", "下月預告"),
+            ("nb_NO", "Fokus", "Syklus", "Tidsinndeling", "Neste kommende"),
+            ("de_DE", "Fokus", "Zyklus", "Zeitaufschlüsselung", "Nächstes Ereignis"),
+        ]
+
+        for (identifier, focus, cycle, breakdown, nextUp) in editorialCases {
+            let locale = Locale(identifier: identifier)
+            #expect(AppLocalization.string("Focus", locale: locale) == focus)
+            #expect(AppLocalization.string("Cycle", locale: locale) == cycle)
+            #expect(AppLocalization.string("Time Breakdown", locale: locale) == breakdown)
+            #expect(AppLocalization.string("Next Upcoming", locale: locale) == nextUp)
+        }
+    }
+
     @Test func unsupportedLocalesFallBackToEnglish() {
         #expect(
             AppLocalization.string("Calendar Sync", locale: Locale(identifier: "fr_FR"))
